@@ -1,0 +1,27 @@
+/* Posted answers and solutions (assets/features/posted.js): the Answer tab, its tables and the
+   posted file beside a working copy; the form that adds a package to Other work's folder. */
+#pane-answer .pa-head { font-size: 15px; font-weight: 600; color: var(--ink); margin: 2px 0 3px; }
+#pane-answer .pa-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+#pane-answer .pa-sum { display: inline-block; font-size: 12.5px; font-weight: 600; border-radius: 10px; padding: 1px 10px; margin: 2px 0 8px; border: 1px solid var(--line); background: var(--chrome); color: var(--ink-2); }
+#pane-answer .pa-sum.ok { color: var(--ok); border-color: #b9dfc7; background: #f2faf5; }
+#pane-answer .pa-sum.bad { color: var(--bad); border-color: #f0c2c4; background: var(--bad-soft); }
+#pane-answer .pa-sum.chg { color: var(--warn); border-color: #ecd3a8; background: #fff8ec; }
+#pane-answer table.pa-table { border-collapse: collapse; font-size: 12.5px; margin-bottom: 4px; }
+#pane-answer table.pa-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+#pane-answer table.pa-table td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+#pane-answer table.pa-table td:first-child { font-family: var(--code); }
+#pane-answer table.pa-table .ok { color: var(--ok); font-weight: 600; }
+#pane-answer table.pa-table .bad { color: var(--bad); font-weight: 600; }
+#pane-answer table.pa-table .dim { color: var(--faint); }
+#pane-answer .pa-md { border: 1px solid #b9dfc7; border-left: 4px solid var(--ok); border-radius: 8px; padding: 6px 12px; background: #f7fcf9; font-size: 13px; }
+#pane-answer .pa-md h4 { margin: 4px 0 6px; font-size: 14px; }
+#pane-answer .pa-md ul { padding-left: 18px; }
+#pane-answer .pa-code { font: 12.5px/1.5 var(--code); border: 1px solid var(--line); border-radius: 6px; background: #fff; overflow-x: auto; padding: 4px 0; }
+#pane-answer .pa-code .pl { display: flex; white-space: pre; padding: 0 8px 0 0; }
+#pane-answer .pa-code .pl .n { flex: none; width: 40px; text-align: right; padding-right: 10px; color: var(--faint); user-select: none; }
+#pane-answer .pa-code .pl.chg, #pane-answer .pa-code .pl.del { background: #fff3e2; }
+#pane-answer .pa-code .pl.yours, #pane-answer .pa-code .pl.add { background: #eef6ff; }
+#pane-answer .pa-code .pl.yours .n, #pane-answer .pa-code .pl.add .n { color: #2b5ea7; font: 600 10.5px var(--ui); padding-top: 2px; }
+.pop.pa-add { width: 380px; }
+.pop.pa-add input[type=text] { width: 100%; }
+.pop.pa-add .pa-wait { color: var(--muted); font-size: 12.5px; }

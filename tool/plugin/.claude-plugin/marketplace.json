@@ -1,0 +1,17 @@
+{
+  "name": "ise453-course",
+  "owner": {
+    "name": "ISE 453, NC State"
+  },
+  "metadata": {
+    "description": "The ISE 453 course's plugin for Claude Code, shipped with the course dashboard."
+  },
+  "plugins": [
+    {
+      "name": "ise453",
+      "source": "./ise453",
+      "description": "Links Claude Code to the ISE 453 course dashboard: where the student is, the script in front and its last error, the lectures, within the AI reach the dashboard decides.",
+      "version": "0.1.0"
+    }
+  ]
+}

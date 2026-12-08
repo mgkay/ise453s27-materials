@@ -1,0 +1,80 @@
+/* The work items' pages (assets/features/work.js; docs/work-pages.md). */
+
+/* The status bar's GitHub line: quiet unless work/ could not update. */
+.sbi.wgit { cursor: pointer; }
+.sbi.wgit.dim { color: var(--frame-muted); }
+.sbi.wgit.warn { color: #ffd48a; font-weight: 600; }
+.sbi.wgit:hover { color: var(--frame-ink); }
+
+/* A row of buttons at a page's top, and the Check's results. */
+.wck-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.page .wck-bar button.act { margin-left: 0; height: 30px; padding: 0 14px; }
+.wck-bar .wck-note { font-size: 12px; color: var(--muted); }
+button.wck-run { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; font-size: 12.5px; }
+button.wck-run:disabled { opacity: .55; cursor: default; }
+.wck-card { padding-top: 10px; }
+.wck-wait { font-size: 13px; color: var(--muted); padding: 8px 0; }
+.wck-err { font-size: 13px; color: var(--bad); padding: 6px 0; }
+.wck-head { font-weight: 700; font-size: 14px; margin-top: 4px; }
+.wck-sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
+.wck-count { font-size: 13px; font-weight: 600; color: var(--ok); margin-bottom: 8px; }
+.wck-count.bad { color: var(--warn); }
+.wck-group { border-top: 1px solid var(--line-2); padding: 6px 0 4px; }
+.wck-q { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 3px; }
+.wck-row { display: grid; grid-template-columns: 16px 104px minmax(0, 1fr); gap: 6px; font-size: 12.5px; padding: 2px 0; align-items: start; }
+.wck-row .m { text-align: center; font-weight: 700; }
+.wck-row.ok .m { color: var(--ok); }
+.wck-row.bad .m { color: var(--bad); }
+.wck-row.none .m { color: var(--faint); }
+.wck-row .c { font-weight: 600; color: var(--ink-2); }
+.wck-row .s { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.wck-row.judge .s, .wck-row.judge .c { color: var(--muted); }
+.wck-tag { display: inline-block; margin-left: 8px; font-size: 10.5px; font-weight: 700; border-radius: 8px; padding: 0 6px; border: 1px solid var(--line); background: var(--chrome); color: var(--muted); white-space: nowrap; }
+
+/* The study guide's questions. */
+.wq-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: 14.5px; }
+.wq-head .wq-n { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.wq-lec { margin: 6px 0 2px; }
+.wq-prob { margin: 6px 0; font-size: 13px; }
+.wq-prob summary { cursor: pointer; color: var(--ink-2); font-size: 12.5px; }
+.wq-st { font-size: 13px; margin: 8px 0 6px; padding: 6px 10px; border-radius: 6px; background: var(--chrome); border-left: 3px solid var(--rule); }
+.wq-st.ok { background: #f2faf5; border-left-color: var(--ok); }
+.wq-st.now { background: #f3f6fc; border-left-color: #1660c9; }
+.wq-st.warn { background: #fff8e8; border-left-color: var(--warn); }
+.wq-st.bad { background: var(--bad-soft); border-left-color: var(--bad); }
+.wq-act { display: grid; gap: 6px; }
+textarea.wq-text { width: 100%; font: 13px/1.45 var(--ui); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+.wq-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.page .wq-btns button.act, .page .wq-act > button.act { margin-left: 0; height: 30px; padding: 0 14px; justify-self: start; }
+.page .wq-act > button.plain { justify-self: start; }
+.wq-att { font-size: 13px; background: #fbfcfd; border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 10px; white-space: pre-wrap; }
+.wq-att .lab, .wp-review .lab { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
+.wq-msg { font-size: 12.5px; margin-top: 6px; padding: 5px 10px; border-radius: 6px; }
+.wq-msg.ok { background: #e9f6ee; color: #0b5a31; }
+.wq-msg.bad { background: var(--bad-soft); color: #8a0016; }
+.wq-msg.wait { background: var(--chrome); color: var(--muted); }
+.wq-ans iframe.wq-answer { width: 100%; height: 520px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.wq-ans a { font-size: 12.5px; }
+details.wgitlog { margin-top: 4px; }
+details.wgitlog summary { cursor: pointer; font-size: 11.5px; color: var(--muted); }
+details.wgitlog pre { font: 11.5px/1.35 var(--code); white-space: pre-wrap; margin: 4px 0 0; color: var(--ink-2); }
+
+/* The client project. */
+.card.wp { scroll-margin-top: 12px; }
+.wp-brief { font-size: 13.5px; line-height: 1.5; }
+.wp-p { font-size: 13px; color: var(--ink-2); margin: 4px 0 8px; max-width: 760px; }
+.wp-rule { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 4px 0 8px; }
+.wp-rule.full { color: var(--warn); }
+.wp-review { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: #fbfcfd; display: grid; gap: 6px; }
+blockquote.wp-quote { margin: 0; padding: 4px 10px; border-left: 3px solid var(--rule); white-space: pre-wrap; font-size: 13.5px; }
+.page .wp-text + button.act { margin: 6px 0 0; height: 30px; padding: 0 14px; }
+.wp-req { border-top: 1px solid var(--line-2); padding: 8px 0; }
+.wp-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.wp-req.waiting .wp-meta { color: #1660c9; }
+.wp-req.answered .wp-meta { color: var(--ok); }
+.wp-req.unsent .wp-meta { color: var(--warn); }
+.wp-reply { margin: 6px 0 0 16px; border-left: 3px solid var(--ok); padding-left: 10px; }
+pre.wp-rtext, pre.wp-file { font: 12px/1.4 var(--code); white-space: pre-wrap; margin: 4px 0; background: #fbfcfd; border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 8px; }
+.wp-hold { margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wp-hname { width: 100%; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.page .wp-julia { margin-top: 2px; }

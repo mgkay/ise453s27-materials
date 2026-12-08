@@ -1,0 +1,10 @@
+{
+  "name": "ise453",
+  "displayName": "ISE 453",
+  "description": "The ISE 453 course plugin: links Claude Code to the ISE 453 course dashboard (a stdio relay, standard-library Julia) and the course's skills. The dashboard decides what Claude may read, by each activity's AI reach.",
+  "version": "0.1.0",
+  "author": {
+    "name": "ISE 453, NC State"
+  },
+  "keywords": ["ise453", "julia", "course"]
+}

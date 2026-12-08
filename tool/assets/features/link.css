@@ -1,0 +1,2 @@
+/* The link to Claude Code: Open Claude Code beside the AI line in the status bar (a .sbi button). */
+#c-claude { color: var(--frame-ink); cursor: pointer; }

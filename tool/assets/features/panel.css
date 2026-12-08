@@ -1,0 +1,61 @@
+/* The AI panel (docs/panel.md): docked at the right of the window, beside the script or page, in
+   the shell's row after #main; never inside a lecture's page. */
+.aip { flex: none; width: 340px; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 1px solid var(--line); z-index: 20; }
+@media (max-width: 1180px) { .aip { width: 296px; } }
+.aip-head { flex: none; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 4px 0 12px; background: var(--chrome); border-bottom: 1px solid var(--line-2); }
+.aip-title { font-weight: 700; font-size: 13px; color: var(--ink); white-space: nowrap; }
+.aip-where { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.aip-sp { flex: 1; }
+.aip-x { width: 28px; height: 26px; border: none; border-radius: 5px; background: none; color: var(--ink-2); font-size: 14px; }
+.aip-x:hover { background: var(--hover); color: var(--ink); }
+.aip-status { flex: none; display: flex; align-items: center; gap: 7px; padding: 6px 12px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+.aip-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.aip-status[data-s="waiting"] { color: var(--ok); }
+.aip-status[data-s="waiting"]::before { background: var(--ok); }
+.aip-status[data-s="working"] { color: var(--warn); }
+.aip-status[data-s="working"]::before { background: none; border: 2px solid var(--warn); border-top-color: transparent; animation: spin .8s linear infinite; }
+.aip-status[data-s="off"] { color: var(--bad); }
+.aip-status[data-s="off"]::before { background: var(--bad); }
+.aip-start { flex: none; padding: 10px 12px; border-bottom: 1px solid var(--line-2); background: var(--bg); }
+.aip-go { border: none; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; padding: 6px 12px; }
+.aip-go:hover { background: var(--accent-dark); }
+.aip-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.aip-linerow { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; }
+.aip-line { flex: 1; font-family: var(--code); font-size: 11.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; user-select: all; }
+.aip-copy { border: 1px solid var(--line); background: var(--panel); border-radius: 5px; padding: 3px 8px; font-size: 12px; }
+.aip-log { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 4px; display: flex; flex-direction: column; gap: 8px; }
+.aip-e { max-width: 100%; font-size: 13px; line-height: 1.45; }
+.aip-me { align-self: flex-end; max-width: 88%; }
+.aip-me .aip-b { background: #e8eef7; border-radius: 10px 10px 2px 10px; padding: 6px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aip-ai .aip-b { background: var(--chrome); border: 1px solid var(--line-2); border-radius: 10px 10px 10px 2px; padding: 6px 10px; overflow-wrap: anywhere; }
+.aip-md p { margin: 0 0 6px; }
+.aip-md p:last-child, .aip-md ul:last-child, .aip-md ol:last-child { margin-bottom: 0; }
+.aip-md ul, .aip-md ol { margin: 0 0 6px; padding-left: 20px; }
+.aip-md pre { margin: 6px 0; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 5px; overflow-x: auto; font-size: 12px; }
+.aip-md code { font-family: var(--code); font-size: 12px; }
+.aip-note { align-self: center; font-size: 12px; color: var(--muted); text-align: center; padding: 0 8px; }
+.aip-end { color: var(--ink-2); font-weight: 600; }
+.aip-ran::before { content: "▶ "; color: var(--julia); }
+.aip-prop { border: 1px solid var(--choice-line); background: var(--choice-soft); border-radius: 8px; padding: 8px 10px; }
+.aip-ph { font-size: 12.5px; color: var(--ink-2); }
+.aip-why { margin: 4px 0 6px; }
+.aip-diff { font-family: var(--code); font-size: 11.5px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 5px; padding: 4px 0; overflow-x: auto; white-space: pre; }
+.aip-diff > div { padding: 0 8px; }
+.aip-diff .del { background: #fdecec; color: #8a1c22; }
+.aip-diff .ins { background: #e6f4e3; color: #14572a; }
+.aip-diff .aip-at { font-family: var(--ui); color: var(--muted); }
+.aip-pmsg { margin-top: 6px; font-size: 12.5px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aip-pmsg button, .aip-pbtns button { border: 1px solid var(--line); background: var(--panel); border-radius: 5px; padding: 3px 12px; font-size: 12.5px; }
+.aip-pbtns { display: flex; gap: 6px; margin-top: 6px; }
+.aip-pbtns .aip-acc { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
+.aip-pstate { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.aip-prop[data-state="accepted"] .aip-pstate { color: var(--ok); font-weight: 600; }
+.aip-input { flex: none; display: flex; gap: 6px; align-items: flex-end; padding: 8px 10px; border-top: 1px solid var(--line-2); }
+.aip-input textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; }
+.aip-input textarea:disabled { background: var(--chrome); }
+.aip-send { border: none; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; padding: 7px 12px; }
+.aip-send:disabled { background: var(--faint); }
+#sb-panel .aip-dot { width: 7px; height: 7px; border-radius: 50%; background: #6b7280; display: inline-block; }
+#sb-panel[data-s="waiting"] .aip-dot { background: #3fb950; }
+#sb-panel[data-s="working"] .aip-dot { background: #e3b341; }
+#sb-panel .aip-badge { background: var(--accent); color: #fff; border-radius: 8px; padding: 0 6px; font-size: 11px; font-weight: 700; }

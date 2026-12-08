@@ -1,0 +1,46 @@
+/* The Meeting section (S4, his note of 12/07; docs/meeting.md): the stepper, the subject, the
+   items' marks, To do, the meetings list, the Lectures list's dated rows, the class day's page. */
+.sn-step { display: flex; align-items: center; gap: 2px; margin: 0 0 2px; }
+.sn-step button { border: none; background: none; border-radius: 6px; color: var(--ink-2); }
+.sn-step button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.sn-step .sn-prev, .sn-step .sn-next { flex: none; width: 26px; height: 28px; font-size: 17px; line-height: 1; }
+.sn-step .sn-prev:disabled, .sn-step .sn-next:disabled { color: var(--line); cursor: default; }
+.sn-step .sn-date { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; height: 28px; padding: 0 6px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.sn-step .sn-date .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-step .sn-date::after { content: "▾"; font-size: 10px; color: var(--muted); }
+.sn-step .s.today { flex: none; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 8px; padding: 0 6px; }
+.sn-i.sn-subj .t { white-space: normal; }
+.sn-i.sn-subj.exam .t { color: var(--accent); }
+.sn-i .s.done { color: var(--ok); }
+.sn-i .newtag { flex: none; font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 6px; padding: 0 5px; }
+/* To do, under the meeting: one line a row, its date at the right. */
+.sn-tdh { display: flex; align-items: center; gap: 6px; margin: 8px 0 1px; padding: 3px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.sn-tdh svg.i { width: 13px; height: 13px; }
+.sn-tdh b { font-size: 10.5px; color: #fff; background: var(--accent); border-radius: 8px; padding: 0 6px; letter-spacing: 0; }
+.sn-i.sn-td { padding: 3px 8px 3px 22px; font-size: 12.5px; }
+.sn-i.sn-td .w { flex: none; font-size: 11.5px; color: var(--muted); }
+.sn-i.sn-td.over .w { color: var(--bad); font-weight: 600; }
+/* The Lectures list: a meeting that is no lecture, thin and dated. */
+.sn-i.sn-mtg { padding: 2px 8px 2px 18px; font-size: 11.5px; color: var(--muted); }
+.sn-i.sn-mtg .t { font-style: italic; }
+.sn-i.sn-mtg.exam .t { color: var(--accent); font-style: normal; font-weight: 600; }
+.sn-i.sn-mtg.sg .t, .sn-i.sn-mtg.guide .t { color: #7a4a00; }
+/* The meetings list, from the stepper's date. */
+.mtglist { width: 300px; padding: 6px; font-size: 13px; }
+.mtglist .ml-head { padding: 4px 8px 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.mtglist .ml-rows { position: relative; max-height: 360px; overflow-y: auto; }
+.mtglist .ml-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; border: none; border-radius: 5px; background: none; text-align: left; color: var(--ink-2); font-size: 12.5px; }
+.mtglist .ml-row:hover { background: var(--sel); }
+.mtglist .ml-row.on { background: var(--sel); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.mtglist .ml-d { flex: none; width: 82px; color: var(--muted); }
+.mtglist .ml-s { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtglist .ml-row.exam .ml-s { color: var(--accent); font-weight: 600; }
+.mtglist .ml-k { flex: none; font-size: 10px; font-weight: 700; border-radius: 6px; padding: 0 5px; }
+.mtglist .ml-k.exam { color: var(--accent); background: var(--accent-soft); }
+.mtglist .ml-k.guide { color: #7a4a00; background: #fff3d6; }
+.mtglist .s.today { flex: none; font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 8px; padding: 0 6px; }
+.mtglist .ml-foot { margin-top: 4px; padding: 7px 8px 2px; border-top: 1px solid var(--line-2); font-size: 12.5px; }
+.mtglist .ml-foot a { color: #0b57b5; text-decoration: none; }
+.mtglist .ml-foot a:hover { text-decoration: underline; }
+/* The bar's Recap, new until read. */
+.place .pit .s.new { color: #fff; background: var(--accent); border-radius: 7px; padding: 0 5px; font-size: 10.5px; }

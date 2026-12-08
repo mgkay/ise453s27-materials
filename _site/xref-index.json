@@ -1,0 +1,4248 @@
+{
+ "1.1": {
+  "fig-scm-le": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-strategic": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-tactical": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-operational": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-triangle": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-fermi": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-jensen-convex": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-jensen-fuel": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-pizza": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-course-map": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "tbl-truck-param": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-truck-calc": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-fuel": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "mdl-loc": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Strategic facility location"
+  },
+  "mdl-prodinv": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Tactical production-inventory plan"
+  },
+  "mdl-vrp": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Operational vehicle routing"
+  },
+  "mdl-pizza": {
+   "label": "Model 4",
+   "word": "Model",
+   "name": "Average delivery distance"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  }
+ },
+ "1.2": {
+  "fig-workspace": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-lineplot": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-next-token": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-context-rot": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "tbl-checks": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  }
+ },
+ "1.3": {
+  "eq-little": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-scv": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-poisson": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-mmin": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-util": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-vut": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-vutm": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-cd": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-ce": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "fig-prodsys": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-little": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-scv": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-fourws": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-util": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-queue": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "tbl-feasible": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-cycle": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-pizza": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "mdl-poisson": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Poisson arrival simulation"
+  },
+  "mdl-queue": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Single-server queue simulation"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  }
+ },
+ "2.1": {
+  "eq-balance": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-sqdist": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-centroid": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-tc-1d": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-median": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "fig-cities": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-taxonomy": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-hotelling": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-hotelling-coop": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-corridor": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-apt-tc": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-median4": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-i40": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-rect2d": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-gc": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-minimax-maximin": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "tbl-objectives": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "mdl-hotdog-comp": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Competitive beach"
+  },
+  "mdl-hotdog-coop": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Cooperative beach"
+  },
+  "mdl-beach-choice": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "A customer’s choice of beach"
+  },
+  "mdl-apt-equity": {
+   "label": "Model 4",
+   "word": "Model",
+   "name": "Fair (equitable) apartment location"
+  },
+  "mdl-apt-centroid": {
+   "label": "Model 5",
+   "word": "Model",
+   "name": "Equitable location by least squares"
+  },
+  "mdl-apt-minisum": {
+   "label": "Model 6",
+   "word": "Model",
+   "name": "Efficient apartment location"
+  },
+  "mdl-apt-expanded": {
+   "label": "Model 7",
+   "word": "Model",
+   "name": "Best-of-both apartment location"
+  },
+  "mdl-minisum1d": {
+   "label": "Model 8",
+   "word": "Model",
+   "name": "Minisum in one dimension"
+  },
+  "mdl-minimax": {
+   "label": "Model 9",
+   "word": "Model",
+   "name": "Minimax location"
+  },
+  "mdl-maximin": {
+   "label": "Model 10",
+   "word": "Model",
+   "name": "Maximin location"
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  }
+ },
+ "2.2": {
+  "eq-cost-ladder": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-minisum": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-td": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-argmin": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-majority": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-lp": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-rectilinear": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-euclidean": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-chebychev": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-gc": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-degrad": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-dms": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-circuity": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "eq-circuity-sample": {
+   "label": "Eq. 14",
+   "word": "Eq."
+  },
+  "eq-road-est": {
+   "label": "Eq. 15",
+   "word": "Eq."
+  },
+  "fig-network": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-production": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-product-a": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-product-b": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-i40": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-bom": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-weights": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-median": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-fermat": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-varignon": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-modality": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-convexity": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-search": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-amoeba": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-neldermead-ops": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "fig-objectives": {
+   "label": "Fig. 16",
+   "word": "Fig."
+  },
+  "fig-metric-lp": {
+   "label": "Fig. 17",
+   "word": "Fig."
+  },
+  "fig-machines": {
+   "label": "Fig. 18",
+   "word": "Fig."
+  },
+  "fig-chebychev": {
+   "label": "Fig. 19",
+   "word": "Fig."
+  },
+  "fig-lonlat": {
+   "label": "Fig. 20",
+   "word": "Fig."
+  },
+  "fig-gc-derivation": {
+   "label": "Fig. 21",
+   "word": "Fig."
+  },
+  "fig-greatcircle": {
+   "label": "Fig. 22",
+   "word": "Fig."
+  },
+  "fig-mercator": {
+   "label": "Fig. 23",
+   "word": "Fig."
+  },
+  "fig-nc-minisum": {
+   "label": "Fig. 24",
+   "word": "Fig."
+  },
+  "fig-circuity-road": {
+   "label": "Fig. 25",
+   "word": "Fig."
+  },
+  "fig-circuity-triangle": {
+   "label": "Fig. 26",
+   "word": "Fig."
+  },
+  "mdl-minisum": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Single-facility minisum"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  }
+ },
+ "2.3": {
+  "eq-multifacility": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-separable": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-majority-multi": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-alloc-vector": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-stirling": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "fig-allocate": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-net-multifacility": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-net-multiple-single": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-production-chain": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-la": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-corridor-contour": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-ncsc": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-retail": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "tbl-corridor": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-ala-west": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-ala-east": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-retail": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "mdl-alloc": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Distance-based allocation"
+  },
+  "mdl-majority": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Multifacility majority theorem"
+  },
+  "mdl-la": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Location–allocation problem"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  }
+ },
+ "2.4": {
+  "eq-ufl": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-pmedian": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-mmin-emca": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-tpc-act": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-tpc-est": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-apc-act": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-apc-est": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-lsq-line": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-lsq": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-l1l2": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "fig-opt-num": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-ufl-rungs": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-construction": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-i40-ufl": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-scale": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "tbl-i40": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-add-c": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-add-1": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-add-2": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-add-3": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "tbl-drop-1": {
+   "label": "Table 6",
+   "word": "Table"
+  },
+  "tbl-drop-2": {
+   "label": "Table 7",
+   "word": "Table"
+  },
+  "tbl-drop-3": {
+   "label": "Table 8",
+   "word": "Table"
+  },
+  "tbl-emca": {
+   "label": "Table 9",
+   "word": "Table"
+  },
+  "tbl-sp3d": {
+   "label": "Table 10",
+   "word": "Table"
+  },
+  "mdl-ufl": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Uncapacitated facility location"
+  },
+  "mdl-pmedian": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "p-median location"
+  },
+  "mdl-lsq": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Least-squares line"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  }
+ },
+ "2.5": {
+  "eq-aggpoint": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-aggcriterion": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-da1d": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-da1dmax": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-radius": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-da2dcenter": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-da2dmax": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-daemp": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-market": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-split": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-rnom": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-cost": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "fig-cities10k": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-foundries": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-csa": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-res-cities50k": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-res-zcta3": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-res-zcta5nc": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-res-blkgrp": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-agg2": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-agg6": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-region": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-disk": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-disk-sample": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-collocation": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-star": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-updown": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "fig-popco-plants": {
+   "label": "Fig. 16",
+   "word": "Fig."
+  },
+  "fig-popco-fit": {
+   "label": "Fig. 17",
+   "word": "Fig."
+  },
+  "fig-popco-market": {
+   "label": "Fig. 18",
+   "word": "Fig."
+  },
+  "fig-popco-result": {
+   "label": "Fig. 19",
+   "word": "Fig."
+  },
+  "fig-road": {
+   "label": "Fig. 20",
+   "word": "Fig."
+  },
+  "tbl-sources": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-4-c": {
+   "label": "Ex. 4(c)",
+   "word": "Ex."
+  },
+  "example-4-d": {
+   "label": "Ex. 4(d)",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  }
+ },
+ "2.6": {
+  "eq-lp": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-milp-family": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-tlc": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-ufl-strong": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-ufl-weak": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-cfl": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-pmedian": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-setcover-sets": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-setcover": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-setpack": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "fig-lp-region": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-ufl-rungs-milp": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-set-cover": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-set-pack": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-transmitters": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "tbl-milp-types": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-solvers": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "mdl-lp": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Linear program"
+  },
+  "mdl-ufl-milp": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Uncapacitated facility location"
+  },
+  "mdl-cfl": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Capacitated facility location"
+  },
+  "mdl-setcover": {
+   "label": "Model 4",
+   "word": "Model",
+   "name": "Set covering"
+  },
+  "mdl-setpack": {
+   "label": "Model 5",
+   "word": "Model",
+   "name": "Set packing"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  }
+ },
+ "3.1": {
+  "eq-carrying": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "fig-dirt": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-country": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-knight": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-mule": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-dagen-h": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-mclean": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-iso": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-bic": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-fbx": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-twistlock": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-intermodal": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-maritime-rates": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-transit-times": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-panamax-teu": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-canal-effect": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "fig-boxcar": {
+   "label": "Fig. 16",
+   "word": "Fig."
+  },
+  "fig-doublestack": {
+   "label": "Fig. 17",
+   "word": "Fig."
+  },
+  "fig-rail-corridors": {
+   "label": "Fig. 18",
+   "word": "Fig."
+  },
+  "fig-alameda": {
+   "label": "Fig. 19",
+   "word": "Fig."
+  },
+  "fig-rmd-canal": {
+   "label": "Fig. 20",
+   "word": "Fig."
+  },
+  "fig-kartrak": {
+   "label": "Fig. 21",
+   "word": "Fig."
+  },
+  "fig-aei": {
+   "label": "Fig. 22",
+   "word": "Fig."
+  },
+  "fig-transloading": {
+   "label": "Fig. 23",
+   "word": "Fig."
+  },
+  "fig-savannah": {
+   "label": "Fig. 24",
+   "word": "Fig."
+  },
+  "fig-i75": {
+   "label": "Fig. 25",
+   "word": "Fig."
+  },
+  "fig-inland-port": {
+   "label": "Fig. 26",
+   "word": "Fig."
+  },
+  "fig-truck-types": {
+   "label": "Fig. 27",
+   "word": "Fig."
+  },
+  "fig-doubles": {
+   "label": "Fig. 28",
+   "word": "Fig."
+  },
+  "tbl-modes": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-logcost": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-gdp": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "example-8": {
+   "label": "Ex. 8",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  }
+ },
+ "3.2": {
+  "eq-value-ratio": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-kwt": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-kcu": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-rtl": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-iveff": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-caprecovery": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-avgcost": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-automation": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-maxpayld": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-ctl": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-agg": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-cltl": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-rltl": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "eq-qi": {
+   "label": "Eq. 14",
+   "word": "Eq."
+  },
+  "eq-univariate": {
+   "label": "Eq. 15",
+   "word": "Eq."
+  },
+  "eq-mincharge": {
+   "label": "Eq. 16",
+   "word": "Eq."
+  },
+  "eq-c0": {
+   "label": "Eq. 17",
+   "word": "Eq."
+  },
+  "eq-ctariff": {
+   "label": "Eq. 18",
+   "word": "Eq."
+  },
+  "eq-weightbreak": {
+   "label": "Eq. 19",
+   "word": "Eq."
+  },
+  "fig-trailer": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-tl-routing": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-ltl-network": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-ltl-terminal": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-deadhead": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-ltl-residuals": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-tl-vs-ltl": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-rate-by-class": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-independent-charge": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-nmfc": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-carton-pallet": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "tbl-services": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-distance-thresholds": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-h": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-ppi-tl": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-ppi-ltl": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "tbl-tl-cost-2004": {
+   "label": "Table 6",
+   "word": "Table"
+  },
+  "tbl-ltl-steps": {
+   "label": "Table 7",
+   "word": "Table"
+  },
+  "tbl-class-density": {
+   "label": "Table 8",
+   "word": "Table"
+  },
+  "tbl-mode-density": {
+   "label": "Table 9",
+   "word": "Table"
+  },
+  "tbl-tariff": {
+   "label": "Table 10",
+   "word": "Table"
+  },
+  "tbl-quote-premium": {
+   "label": "Table 11",
+   "word": "Table"
+  },
+  "tbl-three-prices": {
+   "label": "Table 12",
+   "word": "Table"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-1-d": {
+   "label": "Ex. 1(d)",
+   "word": "Ex."
+  },
+  "example-1-e": {
+   "label": "Ex. 1(e)",
+   "word": "Ex."
+  },
+  "example-1-f": {
+   "label": "Ex. 1(f)",
+   "word": "Ex."
+  },
+  "example-1-g": {
+   "label": "Ex. 1(g)",
+   "word": "Ex."
+  },
+  "example-1-h": {
+   "label": "Ex. 1(h)",
+   "word": "Ex."
+  },
+  "example-1-i": {
+   "label": "Ex. 1(i)",
+   "word": "Ex."
+  },
+  "example-1-j": {
+   "label": "Ex. 1(j)",
+   "word": "Ex."
+  }
+ },
+ "3.3": {
+  "eq-tlc": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-payload-bound": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-interval": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-rftl": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-tcftl": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-rftl-interval": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-tcftl-interval": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-charge-range": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-tlc-parts": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-ic-parts": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-ic-cycle": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-h-parts": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-hobs": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "eq-alpha-one": {
+   "label": "Eq. 14",
+   "word": "Eq."
+  },
+  "eq-alpha": {
+   "label": "Eq. 15",
+   "word": "Eq."
+  },
+  "eq-tlc-ftl": {
+   "label": "Eq. 16",
+   "word": "Eq."
+  },
+  "eq-tlc-q": {
+   "label": "Eq. 17",
+   "word": "Eq."
+  },
+  "eq-tlc-tl": {
+   "label": "Eq. 18",
+   "word": "Eq."
+  },
+  "eq-qtl": {
+   "label": "Eq. 19",
+   "word": "Eq."
+  },
+  "eq-tlc-alloc": {
+   "label": "Eq. 20",
+   "word": "Eq."
+  },
+  "eq-tlc-ltl": {
+   "label": "Eq. 21",
+   "word": "Eq."
+  },
+  "eq-qltl": {
+   "label": "Eq. 22",
+   "word": "Eq."
+  },
+  "eq-rltl-valid": {
+   "label": "Eq. 23",
+   "word": "Eq."
+  },
+  "eq-ltl-bounds": {
+   "label": "Eq. 24",
+   "word": "Eq."
+  },
+  "eq-q0": {
+   "label": "Eq. 25",
+   "word": "Eq."
+  },
+  "eq-tlc-ltl-opt": {
+   "label": "Eq. 26",
+   "word": "Eq."
+  },
+  "eq-q0-vs": {
+   "label": "Eq. 27",
+   "word": "Eq."
+  },
+  "eq-agg-periodic": {
+   "label": "Eq. 28",
+   "word": "Eq."
+  },
+  "eq-vagg": {
+   "label": "Eq. 29",
+   "word": "Eq."
+  },
+  "eq-qtl-agg": {
+   "label": "Eq. 30",
+   "word": "Eq."
+  },
+  "fig-charge-range": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-sawtooth": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-alpha": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-cost-curves": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-lntlc0": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-cost-curves-v": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "tbl-inventory-classification": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-alpha-regimes": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-policies": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-flat-bottom": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-shipment-economics": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "mdl-mintlc": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Minimum-TLC shipment size"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-1-d": {
+   "label": "Ex. 1(d)",
+   "word": "Ex."
+  },
+  "example-1-e": {
+   "label": "Ex. 1(e)",
+   "word": "Ex."
+  },
+  "example-1-f": {
+   "label": "Ex. 1(f)",
+   "word": "Ex."
+  },
+  "example-1-g": {
+   "label": "Ex. 1(g)",
+   "word": "Ex."
+  },
+  "example-1-h": {
+   "label": "Ex. 1(h)",
+   "word": "Ex."
+  },
+  "example-1-i": {
+   "label": "Ex. 1(i)",
+   "word": "Ex."
+  },
+  "example-1-j": {
+   "label": "Ex. 1(j)",
+   "word": "Ex."
+  },
+  "example-1-k": {
+   "label": "Ex. 1(k)",
+   "word": "Ex."
+  },
+  "example-1-l": {
+   "label": "Ex. 1(l)",
+   "word": "Ex."
+  },
+  "example-1-m": {
+   "label": "Ex. 1(m)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  }
+ },
+ "3.4": {
+  "eq-ftl-weights": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-tlc-ftl-x": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-ftl-monthly": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-alpha-uc": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-tlc-single-dc": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-tlc-uc": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-tlc-xd": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-tmax": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-unit-value": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-tlc-allocftl": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-tlc-tl-x": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-tlc-tl-sqrt": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "fig-i40": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-ftl-network": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-ftl-weights": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-median-ftl": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-median-monthly": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-transshipment": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-dc-inventory": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-truck-schedule": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-memphis": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-tlc-location": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-warehouse-types": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-warehouse-functions": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-example-dc": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-wms": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-kiva": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "tbl-split-shipments": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-statesville": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-warehouse-types": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-codes": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "mdl-transship": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Single-DC transshipment"
+  },
+  "mdl-uc": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Uncoordinated transshipment"
+  },
+  "mdl-xd": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Perfect cross-docking"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-1-d": {
+   "label": "Ex. 1(d)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-1-e": {
+   "label": "Ex. 1(e)",
+   "word": "Ex."
+  },
+  "example-1-f": {
+   "label": "Ex. 1(f)",
+   "word": "Ex."
+  },
+  "example-1-g": {
+   "label": "Ex. 1(g)",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-2-c": {
+   "label": "Ex. 2(c)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  }
+ },
+ "4.1": {
+  "eq-representations": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-pred-ex1": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-path-ex1": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-astar": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-terminals": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "fig-three-node": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-bipartite-digraph": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-bipartite-graph": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-multigraph": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-six-node": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-dijkstra-steps": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-six-node-directed": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-astar": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-thin": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-thin-raleigh": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-interstate-thin": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-subgraphs": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-connectors": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-delaunay": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-wake": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "fig-nc-roads": {
+   "label": "Fig. 16",
+   "word": "Fig."
+  },
+  "fig-hp-goldsboro": {
+   "label": "Fig. 17",
+   "word": "Fig."
+  },
+  "fig-terminals": {
+   "label": "Fig. 18",
+   "word": "Fig."
+  },
+  "fig-campus-routes": {
+   "label": "Fig. 19",
+   "word": "Fig."
+  },
+  "tbl-terms": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-dijkstra-steps": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-complexity": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-osrm": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-osm-faf5": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "tbl-osrm-campus": {
+   "label": "Table 6",
+   "word": "Table"
+  },
+  "mdl-shortest-path": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Shortest path"
+  },
+  "mdl-terminals": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Transshipment terminals"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  }
+ },
+ "4.2": {
+  "eq-assignment": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-transportation": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-trans-tc": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-mcnf": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-binpack-sets": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-binpack": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-coloring": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "fig-bipartite-digraph": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-unter": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-uber": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-trans-network": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-greedy-steps": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-capalloc": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-five-node": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-six-node-mcnf": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-arc-bounds": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-multigraph-flow": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-quake": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-binpack": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-qe-graph": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-qe-coloring": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "tbl-trans-tableau": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-five-node-data": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-quake-nodes": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-quake-arcs": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-greedy-optimum": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "mdl-assignment": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Linear assignment"
+  },
+  "mdl-transportation": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Transportation"
+  },
+  "mdl-mcnf": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Minimum cost network flow"
+  },
+  "mdl-binpack": {
+   "label": "Model 4",
+   "word": "Model",
+   "name": "Bin packing"
+  },
+  "mdl-coloring": {
+   "label": "Model 5",
+   "word": "Model",
+   "name": "Graph coloring"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-5-c": {
+   "label": "Ex. 5(c)",
+   "word": "Ex."
+  },
+  "example-5-d": {
+   "label": "Ex. 5(d)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  },
+  "example-8": {
+   "label": "Ex. 8",
+   "word": "Ex."
+  }
+ },
+ "4.3": {
+  "eq-prodinv": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-inv-cost": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-prodinv-setup": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-setup-alloc": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-most-setups": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-outage": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "fig-network": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-missing-flows": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-missing-kinds": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-latest-steps": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-network-flows": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-latest-binds": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-bb": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-cut": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-orders-forecast": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-horizon": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-stack": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "tbl-latest-steps": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-latest-binds": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-single-product": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "mdl-prodinv": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Production-inventory planning"
+  },
+  "mdl-latest": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Greedy as-late-as-possible procedure"
+  },
+  "mdl-prodinv-setup": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Production-inventory with setups"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-5-d": {
+   "label": "Ex. 5(d)",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-6-a": {
+   "label": "Ex. 6(a)",
+   "word": "Ex."
+  },
+  "example-6-b": {
+   "label": "Ex. 6(b)",
+   "word": "Ex."
+  },
+  "example-1-k": {
+   "label": "Ex. 1(k)",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  },
+  "example-7-a": {
+   "label": "Ex. 7(a)",
+   "word": "Ex."
+  },
+  "example-8": {
+   "label": "Ex. 8",
+   "word": "Ex."
+  },
+  "example-8-a": {
+   "label": "Ex. 8(a)",
+   "word": "Ex."
+  },
+  "example-8-b": {
+   "label": "Ex. 8(b)",
+   "word": "Ex."
+  }
+ },
+ "4.4": {
+  "eq-prodinv-coupled-lp": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-prodinv-coupled": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-prodinv-excl": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-prodinv-switch": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "fig-sharing": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-ex1-setup": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-ex1b-plan": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-blocks-excl": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-setups": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-blocks-switch": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-ex4-switch": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-ex4-plan": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "tbl-prodinv-models": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-ex1-demand": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-ex2-demand": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-switch": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-switch-cases": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "tbl-ex4-demand": {
+   "label": "Table 6",
+   "word": "Table"
+  },
+  "mdl-prodinv-coupled-lp": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Coupled products"
+  },
+  "mdl-prodinv-coupled": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Coupled products with setups"
+  },
+  "mdl-prodinv-excl": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Exclusive shared resources"
+  },
+  "mdl-prodinv-switch": {
+   "label": "Model 4",
+   "word": "Model",
+   "name": "Switchover costs"
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-4-c": {
+   "label": "Ex. 4(c)",
+   "word": "Ex."
+  }
+ },
+ "5.1": {
+  "eq-tsp-count": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-asym-count": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-sym-count": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-tsp-perm": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-tsp": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-twoopt-moves": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-ex2-costs": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-pairwise-saving": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-two-customer": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-two-saving": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-angle": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-tsp-phi": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-tsp-est": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "fig-routing-alternatives": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-ltl-network": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-six-node-tour": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-crossing-arcs": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-subtour-rounds": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-construction": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-sfc": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-twoopt-move": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-twoopt-steps": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-pairwise-saving": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-two-customer": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-density": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-nc-random": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-nc-tour": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-nc-road-tour": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "tbl-tour-sequence": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-twoopt-trace": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-estimate": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-tsp-methods": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "mdl-tsp": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Traveling salesman problem"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  },
+  "example-3-d": {
+   "label": "Ex. 3(d)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-4-c": {
+   "label": "Ex. 4(c)",
+   "word": "Ex."
+  },
+  "example-4-d": {
+   "label": "Ex. 4(d)",
+   "word": "Ex."
+  }
+ },
+ "5.2": {
+  "eq-route-seqs": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-route-cost": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-route-430": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-ex1-costs": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-insert-count": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-pairwise-savings": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-cw-savings": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "fig-three-shipments": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-southeast": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-insert-positions": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-southeast-route": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-pairwise-saving": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-cw-route": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-raleigh-savings": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-raleigh-twoopt": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-thirty-shipments": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-thirty-savings": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-thirty-insertion": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-loads-independent": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-loads": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "tbl-cw-savings": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-savings-ex1": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-savings-steps": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-methods": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "mdl-rteseq": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Route sequencing"
+  },
+  "mdl-loadform": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Load formation"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-5-c": {
+   "label": "Ex. 5(c)",
+   "word": "Ex."
+  },
+  "example-5-d": {
+   "label": "Ex. 5(d)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  },
+  "example-7-a": {
+   "label": "Ex. 7(a)",
+   "word": "Ex."
+  },
+  "example-7-b": {
+   "label": "Ex. 7(b)",
+   "word": "Ex."
+  },
+  "example-7-c": {
+   "label": "Ex. 7(c)",
+   "word": "Ex."
+  }
+ },
+ "5.3": {
+  "eq-route-cost-depot": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-route-cost-inf": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-on-board": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-load-mix": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-route-cost-cap": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-tw-ex": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-truck-day": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-tsp-est": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-stem": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-time-feas": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-deliveries": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-cap-feas": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-routes": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "fig-cw-demands": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-cw-capacity": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-nc30-customers": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-nc30-tour": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-nc30-capacity": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-nc30-maxdist": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-load-mix": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-three-shipments": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-tw-scans": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-tw-routes": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-tw-hos": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-osborn-data": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-osborn-routes": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "fig-osborn-trucks": {
+   "label": "Fig. 14",
+   "word": "Fig."
+  },
+  "fig-morrisville-data": {
+   "label": "Fig. 15",
+   "word": "Fig."
+  },
+  "fig-morrisville-routes": {
+   "label": "Fig. 16",
+   "word": "Fig."
+  },
+  "fig-morrisville-gantt": {
+   "label": "Fig. 17",
+   "word": "Fig."
+  },
+  "fig-multistop-p2p": {
+   "label": "Fig. 18",
+   "word": "Fig."
+  },
+  "fig-stem": {
+   "label": "Fig. 19",
+   "word": "Fig."
+  },
+  "fig-nc-hos": {
+   "label": "Fig. 20",
+   "word": "Fig."
+  },
+  "tbl-route-costs": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-cw-capacity": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-cw-compare": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-tw-data": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-tw-scans": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "tbl-ffd-steps": {
+   "label": "Table 6",
+   "word": "Table"
+  },
+  "tbl-ex9": {
+   "label": "Table 7",
+   "word": "Table"
+  },
+  "mdl-vrp-depot": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Vehicle routing from a depot"
+  },
+  "mdl-vrp-pd": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Pickup and delivery problem"
+  },
+  "mdl-vrp": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Vehicle routing problem"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-6-d": {
+   "label": "Ex. 6(d)",
+   "word": "Ex."
+  },
+  "example-5-d": {
+   "label": "Ex. 5(d)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-8": {
+   "label": "Ex. 8",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-2-c": {
+   "label": "Ex. 2(c)",
+   "word": "Ex."
+  },
+  "example-2-d": {
+   "label": "Ex. 2(d)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-6-a": {
+   "label": "Ex. 6(a)",
+   "word": "Ex."
+  },
+  "example-6-b": {
+   "label": "Ex. 6(b)",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  },
+  "example-6-c": {
+   "label": "Ex. 6(c)",
+   "word": "Ex."
+  },
+  "example-7-a": {
+   "label": "Ex. 7(a)",
+   "word": "Ex."
+  },
+  "example-7-b": {
+   "label": "Ex. 7(b)",
+   "word": "Ex."
+  },
+  "example-7-c": {
+   "label": "Ex. 7(c)",
+   "word": "Ex."
+  },
+  "example-8-a": {
+   "label": "Ex. 8(a)",
+   "word": "Ex."
+  },
+  "example-8-b": {
+   "label": "Ex. 8(b)",
+   "word": "Ex."
+  },
+  "example-8-c": {
+   "label": "Ex. 8(c)",
+   "word": "Ex."
+  },
+  "example-8-d": {
+   "label": "Ex. 8(d)",
+   "word": "Ex."
+  },
+  "example-9": {
+   "label": "Ex. 9",
+   "word": "Ex."
+  },
+  "example-9-a": {
+   "label": "Ex. 9(a)",
+   "word": "Ex."
+  },
+  "example-9-b": {
+   "label": "Ex. 9(b)",
+   "word": "Ex."
+  },
+  "example-9-c": {
+   "label": "Ex. 9(c)",
+   "word": "Ex."
+  },
+  "example-10": {
+   "label": "Ex. 10",
+   "word": "Ex."
+  }
+ },
+ "6.1": {
+  "eq-tlc": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-ic-roles": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-ic": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-littles-law": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-qI": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-turns": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-tlc-truck": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-q-truck": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-tlc-eoq": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-eoq": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-profit": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-time": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-overshort": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "eq-prefill-cost": {
+   "label": "Eq. 14",
+   "word": "Eq."
+  },
+  "eq-tp": {
+   "label": "Eq. 15",
+   "word": "Eq."
+  },
+  "eq-perfect": {
+   "label": "Eq. 16",
+   "word": "Eq."
+  },
+  "eq-l1l2": {
+   "label": "Eq. 17",
+   "word": "Eq."
+  },
+  "eq-production-rule": {
+   "label": "Eq. 18",
+   "word": "Eq."
+  },
+  "eq-tp-reg": {
+   "label": "Eq. 19",
+   "word": "Eq."
+  },
+  "fig-harris": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-prefill": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-prefill-time": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-stationary": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-bakery-demand": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-bakery-profit": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-bakery-corr-orders": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-bakery-orders": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-bakery-corr-visitors": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-transit-perms": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-transit-split": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "tbl-roles": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-procedures": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "mdl-eoq": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Economic order quantity"
+  },
+  "mdl-safety1": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "One-time safety stock"
+  },
+  "mdl-safety1-reg": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "One-time safety stock by regression"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-4-c": {
+   "label": "Ex. 4(c)",
+   "word": "Ex."
+  },
+  "example-4-d": {
+   "label": "Ex. 4(d)",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-5-c": {
+   "label": "Ex. 5(c)",
+   "word": "Ex."
+  },
+  "example-5-d": {
+   "label": "Ex. 5(d)",
+   "word": "Ex."
+  },
+  "example-5-e": {
+   "label": "Ex. 5(e)",
+   "word": "Ex."
+  },
+  "example-5-f": {
+   "label": "Ex. 5(f)",
+   "word": "Ex."
+  },
+  "example-5-g": {
+   "label": "Ex. 5(g)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-6-a": {
+   "label": "Ex. 6(a)",
+   "word": "Ex."
+  },
+  "example-6-b": {
+   "label": "Ex. 6(b)",
+   "word": "Ex."
+  },
+  "example-6-c": {
+   "label": "Ex. 6(c)",
+   "word": "Ex."
+  }
+ },
+ "6.2": {
+  "eq-bs-tp": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-bsbo-tp": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-bs-pi0-sim": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-bs-qbar-sim": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-qmax-ub": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-poisson-pmf": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-poisson-lt": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-poisson-pmf-rec": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-poisson-lt-rec": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-bs-qbar": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-bs-pi0": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-rp-tp": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-rpbo-tp": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "eq-rp-pi0-sim": {
+   "label": "Eq. 14",
+   "word": "Eq."
+  },
+  "eq-rp-qbar-sim": {
+   "label": "Eq. 15",
+   "word": "Eq."
+  },
+  "eq-eoq": {
+   "label": "Eq. 16",
+   "word": "Eq."
+  },
+  "eq-rp-pi0": {
+   "label": "Eq. 17",
+   "word": "Eq."
+  },
+  "eq-rp-qbar": {
+   "label": "Eq. 18",
+   "word": "Eq."
+  },
+  "eq-rp-cycle": {
+   "label": "Eq. 19",
+   "word": "Eq."
+  },
+  "eq-rp-safety": {
+   "label": "Eq. 20",
+   "word": "Eq."
+  },
+  "eq-rp-qbar-cycle": {
+   "label": "Eq. 21",
+   "word": "Eq."
+  },
+  "eq-rp-ro": {
+   "label": "Eq. 22",
+   "word": "Eq."
+  },
+  "eq-rp-qomax": {
+   "label": "Eq. 23",
+   "word": "Eq."
+  },
+  "fig-bs-logic": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-sim-loop": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-bs-path": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-poisson-lt": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-units-on-hand": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-evenly": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-bs-profit": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-recipe-poisson": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-lumpy": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "fig-bakery": {
+   "label": "Fig. 10",
+   "word": "Fig."
+  },
+  "fig-rp-logic": {
+   "label": "Fig. 11",
+   "word": "Fig."
+  },
+  "fig-rp-path": {
+   "label": "Fig. 12",
+   "word": "Fig."
+  },
+  "fig-rp-profit": {
+   "label": "Fig. 13",
+   "word": "Fig."
+  },
+  "tbl-safety-models": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-first-events": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-who-looks": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "mdl-basestock": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Base stock with lost sales"
+  },
+  "mdl-basestock-bo": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Base stock with backorders"
+  },
+  "mdl-reorder": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Reorder point with lost sales"
+  },
+  "mdl-reorder-bo": {
+   "label": "Model 4",
+   "word": "Model",
+   "name": "Reorder point with backorders"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-6-a": {
+   "label": "Ex. 6(a)",
+   "word": "Ex."
+  },
+  "example-6-b": {
+   "label": "Ex. 6(b)",
+   "word": "Ex."
+  },
+  "example-6-c": {
+   "label": "Ex. 6(c)",
+   "word": "Ex."
+  },
+  "example-7-a": {
+   "label": "Ex. 7(a)",
+   "word": "Ex."
+  },
+  "example-7-b": {
+   "label": "Ex. 7(b)",
+   "word": "Ex."
+  },
+  "example-7-c": {
+   "label": "Ex. 7(c)",
+   "word": "Ex."
+  }
+ },
+ "6.3": {
+  "fig-echelons": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-chain": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-pool-profit": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-bullwhip": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-beer-board": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-beer-weeks": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "fig-beer-bs": {
+   "label": "Fig. 7",
+   "word": "Fig."
+  },
+  "fig-beer-rp": {
+   "label": "Fig. 8",
+   "word": "Fig."
+  },
+  "fig-beer-weeks-rp": {
+   "label": "Fig. 9",
+   "word": "Fig."
+  },
+  "tbl-beer-week": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-beer-rules": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-beer-retailer": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-1-c": {
+   "label": "Ex. 1(c)",
+   "word": "Ex."
+  },
+  "example-1-d": {
+   "label": "Ex. 1(d)",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-7-a": {
+   "label": "Ex. 7(a)",
+   "word": "Ex."
+  },
+  "example-2-c": {
+   "label": "Ex. 2(c)",
+   "word": "Ex."
+  },
+  "example-7-c": {
+   "label": "Ex. 7(c)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  }
+ },
+ "6.4": {
+  "eq-srv-tp": {
+   "label": "Eq. 1",
+   "word": "Eq."
+  },
+  "eq-gprime": {
+   "label": "Eq. 2",
+   "word": "Eq."
+  },
+  "eq-g": {
+   "label": "Eq. 3",
+   "word": "Eq."
+  },
+  "eq-little": {
+   "label": "Eq. 4",
+   "word": "Eq."
+  },
+  "eq-ctq-rec": {
+   "label": "Eq. 5",
+   "word": "Eq."
+  },
+  "eq-qx": {
+   "label": "Eq. 6",
+   "word": "Eq."
+  },
+  "eq-qx-tail": {
+   "label": "Eq. 7",
+   "word": "Eq."
+  },
+  "eq-th-rec": {
+   "label": "Eq. 8",
+   "word": "Eq."
+  },
+  "eq-tpub": {
+   "label": "Eq. 9",
+   "word": "Eq."
+  },
+  "eq-tpub-te": {
+   "label": "Eq. 10",
+   "word": "Eq."
+  },
+  "eq-mto-tp": {
+   "label": "Eq. 11",
+   "word": "Eq."
+  },
+  "eq-yield": {
+   "label": "Eq. 12",
+   "word": "Eq."
+  },
+  "eq-ct": {
+   "label": "Eq. 13",
+   "word": "Eq."
+  },
+  "eq-mmin": {
+   "label": "Eq. 14",
+   "word": "Eq."
+  },
+  "eq-mm1": {
+   "label": "Eq. 15",
+   "word": "Eq."
+  },
+  "eq-restar": {
+   "label": "Eq. 16",
+   "word": "Eq."
+  },
+  "eq-mts-tp": {
+   "label": "Eq. 17",
+   "word": "Eq."
+  },
+  "eq-h": {
+   "label": "Eq. 18",
+   "word": "Eq."
+  },
+  "eq-mts-mu": {
+   "label": "Eq. 19",
+   "word": "Eq."
+  },
+  "eq-mts-pi0": {
+   "label": "Eq. 20",
+   "word": "Eq."
+  },
+  "eq-mts-qbar": {
+   "label": "Eq. 21",
+   "word": "Eq."
+  },
+  "eq-poisson-cdf": {
+   "label": "Eq. 22",
+   "word": "Eq."
+  },
+  "eq-caprecovery": {
+   "label": "Eq. 23",
+   "word": "Eq."
+  },
+  "eq-k": {
+   "label": "Eq. 24",
+   "word": "Eq."
+  },
+  "fig-prod-system": {
+   "label": "Fig. 1",
+   "word": "Fig."
+  },
+  "fig-transient": {
+   "label": "Fig. 2",
+   "word": "Fig."
+  },
+  "fig-peaks": {
+   "label": "Fig. 3",
+   "word": "Fig."
+  },
+  "fig-srv-tp": {
+   "label": "Fig. 4",
+   "word": "Fig."
+  },
+  "fig-mts-chain": {
+   "label": "Fig. 5",
+   "word": "Fig."
+  },
+  "fig-mts-tp": {
+   "label": "Fig. 6",
+   "word": "Fig."
+  },
+  "tbl-models": {
+   "label": "Table 1",
+   "word": "Table"
+  },
+  "tbl-buffer-cost": {
+   "label": "Table 2",
+   "word": "Table"
+  },
+  "tbl-stationary": {
+   "label": "Table 3",
+   "word": "Table"
+  },
+  "tbl-small-day": {
+   "label": "Table 4",
+   "word": "Table"
+  },
+  "tbl-recursion": {
+   "label": "Table 5",
+   "word": "Table"
+  },
+  "tbl-ct-rule": {
+   "label": "Table 6",
+   "word": "Table"
+  },
+  "tbl-ex5-machines": {
+   "label": "Table 7",
+   "word": "Table"
+  },
+  "mdl-srv": {
+   "label": "Model 1",
+   "word": "Model",
+   "name": "Service system design"
+  },
+  "mdl-mto": {
+   "label": "Model 2",
+   "word": "Model",
+   "name": "Make-to-order design"
+  },
+  "mdl-mts": {
+   "label": "Model 3",
+   "word": "Model",
+   "name": "Make-to-stock design"
+  },
+  "example-1": {
+   "label": "Ex. 1",
+   "word": "Ex."
+  },
+  "example-1-a": {
+   "label": "Ex. 1(a)",
+   "word": "Ex."
+  },
+  "example-1-b": {
+   "label": "Ex. 1(b)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
+   "word": "Ex."
+  },
+  "example-2": {
+   "label": "Ex. 2",
+   "word": "Ex."
+  },
+  "example-2-a": {
+   "label": "Ex. 2(a)",
+   "word": "Ex."
+  },
+  "example-2-b": {
+   "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-3-a": {
+   "label": "Ex. 3(a)",
+   "word": "Ex."
+  },
+  "example-3-b": {
+   "label": "Ex. 3(b)",
+   "word": "Ex."
+  },
+  "example-3-c": {
+   "label": "Ex. 3(c)",
+   "word": "Ex."
+  },
+  "example-4": {
+   "label": "Ex. 4",
+   "word": "Ex."
+  },
+  "example-4-a": {
+   "label": "Ex. 4(a)",
+   "word": "Ex."
+  },
+  "example-4-b": {
+   "label": "Ex. 4(b)",
+   "word": "Ex."
+  },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
+  "example-5-a": {
+   "label": "Ex. 5(a)",
+   "word": "Ex."
+  },
+  "example-5-b": {
+   "label": "Ex. 5(b)",
+   "word": "Ex."
+  },
+  "example-5-c": {
+   "label": "Ex. 5(c)",
+   "word": "Ex."
+  },
+  "example-6": {
+   "label": "Ex. 6",
+   "word": "Ex."
+  },
+  "example-6-a": {
+   "label": "Ex. 6(a)",
+   "word": "Ex."
+  },
+  "example-6-b": {
+   "label": "Ex. 6(b)",
+   "word": "Ex."
+  },
+  "example-6-c": {
+   "label": "Ex. 6(c)",
+   "word": "Ex."
+  }
+ }
+}

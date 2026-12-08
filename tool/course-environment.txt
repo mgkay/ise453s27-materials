@@ -1,0 +1,3 @@
+# The course's Julia environment: the folder holding its Project.toml and Manifest.toml, read from
+# this folder. In the course's layout the tool is ISE453/materials/tool/, so it is materials/.
+..

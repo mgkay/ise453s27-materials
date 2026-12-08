@@ -1,0 +1,403 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    # NOTE: "*.qmd" matches recursively across ALL subdirs (not just root),
+    # so archive/ and experimental decks get pulled in unless excluded below.
+    - "*.qmd"
+    - "[0-9]-*/[0-9]-???*-[0-9].qmd"   # lecture files only: N-xxxx-M.qmd
+    - "!archive/**"                    # never publish archived/pilot decks
+    - "!**/LLM-intro-ideas/**"         # WIP LLM deck: not part of the site
+    # Both found LIVE and publicly reachable on 2026-08-08, excluded at the instructor's
+    # call. Neither was linked from anywhere, which is exactly why they went unnoticed:
+    # nothing in the sidebar or on a landing page pointed at them, so only a direct URL or
+    # a search engine would reach them. The `*.qmd` glob is RECURSIVE, so a WIP folder is
+    # published unless it is named here.
+    - "!wip-llm-lecture/**"            # WIP LLM lecture: drafting, not student-facing
+    # CONFERENCE TALK WORKING MATERIAL, not course content. talks/ holds the sourcing,
+    # drafts and figure scripts for the instructor's half of a talk whose deck lives in
+    # the private staff repo. Excluded from `render` here and from `resources` below, and
+    # the two must move together -- the same pairing every exclusion in this file needs.
+    # Here it binds from day one rather than when a .qmd appears: a lone figure script
+    # would publish through the `**/*.jl` resources glob with no .qmd in the folder.
+    - "!talks/**"
+    - "!style-demo.qmd"                # formatting reference for authoring, not a page
+    # A WITHHELD lecture needs a negative glob here and its twin under `resources`; none
+    # is withheld today (3.3's came out 2026-09-27). The full five-part rule and the
+    # restore recipe: tools/withheld.py
+    # HANDOUT SOURCES ARE NOT SITE CONTENT, and this one carries real risk. handouts/
+    # holds homework and project statements AND THEIR SOLUTION KEYS side by side, because
+    # a key belongs next to the problem it answers. The public site must never see either:
+    # statements reach students through the PRIVATE NC State handouts repository, and keys
+    # reach nobody. Excluded from `render` here and from `resources` below, and the two
+    # must move together -- dropping a folder from `render` alone still publishes every
+    # .jl beside it, which is exactly the xor.jl leak found on 2026-08-08.
+    - "!handouts/**"
+    # A SUBAGENT WORKTREE lives under .claude/worktrees/, inside this tree, and is a
+    # whole copy of the repository. Found 2026-10-14: every render, full or single-page,
+    # copied 29 of its files into _site/.claude, and check_course refused the deploy.
+    # Excluded here and from `resources` below, the two moving together.
+    - "!.claude/**"
+    # DESIGN AND PLANNING DOCUMENTS ARE NOT SITE CONTENT. docs/ holds no .qmd today, so
+    # this binds the moment one appears; its twin under `resources` is the one that
+    # binds now. Found 2026-11-05: a plan's companion script,
+    # docs/plans/model-relations-example-2026-11-05.jl, published through `**/*.jl` on
+    # every render, and check_course refused the commit and the deploy.
+    - "!docs/**"
+    # A RETIRED LECTURE (2026-12-07, card l27-renumber): old 2.6, Logistics Network Design,
+    # merged into 2.5 as its Secs. 9 to 12, and its sidebar row is gone (2-loc-7 is 2.6
+    # now). The file stays as the record the merge imported from; this glob and its twin
+    # under `resources` keep it and its companions off the site.
+    - "!2-location/2-loc-6.qmd"
+  resources:
+    - "**/*.jl"
+    - "**/data/**"
+    # A lecture's recap, the student-facing page after its debrief, written beside
+    # the lecture by tools/publish_recap.py with the students' own words replaced.
+    # Linked from the lecture page as "recap" (instructor, 2026-10-08). A plain .html, so
+    # it reaches _site as a resource rather than through the render.
+    - "**/*.recap.html"
+    - "!tools/**"   # pipeline working data (tools/data/ranges.tsv, etc.) is not
+                    # site content -- keep it out of the published _site
+    # The render-side !archive/** negation does NOT apply to resources: the
+    # positive globs above were copying archive .jl/data (incl. F24 exam
+    # helpers) into _site. Keep every non-lecture tree out explicitly.
+    - "!archive/**"
+    - "!wip-llm-lecture/**"    # MUST mirror the render-side exclusion above: a draft
+                               # dropped from `render` still publishes every .jl and data
+                               # file beside it unless it is dropped from `resources` too
+    - "!talks/**"              # MUST mirror the render-side exclusion above. A figure
+                               # script under talks/ publishes through `**/*.jl` even
+                               # when the folder holds no .qmd at all
+    - "!handouts/**"           # MUST mirror the render-side exclusion above. Homework and
+                               # project statements AND SOLUTION KEYS live here; `**/*.jl`
+                               # above would otherwise publish every starter and every key.
+    - "!**/source/**"          # per-lecture source/ staging + figure scripts
+    - "!**/_*.jl"              # _staging-* companions and other _-prefixed dev .jl
+    - "!**/.ipynb_checkpoints/**"
+    - "!.claude/**"            # MUST mirror the render-side exclusion above: a subagent
+                               # worktree under .claude/worktrees/ is a whole repository
+    - "!docs/**"               # MUST mirror the render-side exclusion above: a plan's
+                               # script publishes through `**/*.jl` with no .qmd beside it
+    - "!2-location/2-loc-6.jl"         # MUST mirror the retired 2-loc-6 render exclusion
+    - "!2-location/2-loc-6.student.jl" # above, or its companions publish without a page
+  post-render:
+    # Resolve cross-lecture {{< xref lec anchor >}} references against the
+    # rendered site: fills in the displayed number and the correct relative
+    # href, and degrades not-yet-rendered targets to a visible "(forthcoming)".
+    - python tools/build_xref_index.py
+    # Remove 404.html's root-absolute /site_libs/ references. Correct on a user site,
+    # broken on a project site (they resolve outside /ise754f26/ and /ise754/), and one
+    # render serves both, so site-url cannot fix it. See the script's header.
+    - python tools/strip_404_assets.py
+
+website:
+  title: "ISE 754: Logistics Engineering"
+  # Provenance on EVERY page, which matters most on the lecture pages rather than least:
+  # a lecture URL is what gets linked, bookmarked and cited, so it is more likely to be a
+  # reader's first contact with the course than the landing page is. Landing cold on one
+  # of them, a reader could not otherwise tell what the course is, who teaches it, which
+  # institution stands behind it, or which offering they are reading.
+  #
+  # KEEP THE EDITION LINE IN STEP WITH tools/site_identity.py AT SEMESTER ROLL. It is
+  # repeated here because Quarto's footer is configuration rather than generated output;
+  # tools/check_course.py fails the push if the two disagree, so the drift is caught
+  # rather than merely discouraged.
+  # ONE line. Provenance has to be on every page, but it is not the content, and three
+  # lines of it took more of the page than the thing it was attributing. The detail sits
+  # behind the links: the name resolves to the faculty page, the abbreviation to the
+  # department. The masthead no longer repeats any of this.
+  page-footer:
+    center: |
+      **ISE 754: Logistics Engineering** &middot; Fall 2026 &middot; [Michael G. Kay](https://ise.ncsu.edu/people/kay/) &middot; [kay@ncsu.edu](mailto:kay@ncsu.edu) &middot; [NC State ISE](https://ise.ncsu.edu/)
+  sidebar:
+    title: "ISE 754:<br>Logistics Engineering"
+    logo: "_common/images/LogjamLogo.png"
+    style: docked
+    contents:
+      # Not a lecture. It sits above the topic sections so it is reachable from
+      # every lecture page. tools/build_schedule.py's registry parser requires a
+      # `N-topic/N-xxx-N.qmd` href, so this entry is invisible to it; check_course.py
+      # does read it, and its `title:` must stay "Schedule" to satisfy TITLE SYNC.
+      # ABSOLUTE, and it has to be. The schedule is semester-bound and from 2026-08-15 is
+      # published to the course home ONLY, so a relative `schedule.qmd` here resolves to
+      # ise754f26/schedule.html and 404s on EVERY lecture page of the edition site. Keep
+      # this in step with site_identity.COURSE_HOME_URL; check_course.py compares them.
+      - text: "Schedule"
+        href: https://mgkay.github.io/ise754/schedule.html
+      # Models is durable course content on THIS site, so it is relative and is archived
+      # with the lectures. That matters more than it looks (instructor, 2026-08-15): an
+      # archived edition cannot lean on the course home, because by then the home fronts a
+      # different offering whose model format may have changed. A reader of a 2026 lecture
+      # needs the 2026 form, and this link is what guarantees they get it.
+      # The FULL name here and on the page itself; only the course home's link row uses
+      # the short "Models" (instructor, 2026-08-15). check_course's TITLE SYNC holds this
+      # text and the page's `title:` together, so the two cannot drift apart.
+      - text: "Model Format Reference"
+        href: model-reference.qmd
+      - section: "1. Introduction"
+        contents:
+          - text: "1.1: Modeling"
+            href: 1-introduction/1-intr-1.qmd
+          - text: "1.2: Julia, LLMs, and Validation"
+            href: 1-introduction/1-intr-2.qmd
+          - text: "1.3: System Performance Estimation"
+            href: 1-introduction/1-intr-3.qmd
+      - section: "2. Location"
+        contents:
+          - text: "2.1: Types of Location Problems"
+            href: 2-location/2-loc-1.qmd
+          - text: "2.2: Single-Facility Minisum"
+            href: 2-location/2-loc-2.qmd
+          - text: "2.3: Multifacility Location–Allocation"
+            href: 2-location/2-loc-3.qmd
+          - text: "2.4: UFL Heuristics"
+            href: 2-location/2-loc-4.qmd
+          - text: "2.5: Demand and Network Design"
+            href: 2-location/2-loc-5.qmd
+          - text: "2.6: Discrete Location and MILP"
+            href: 2-location/2-loc-7.qmd
+      - section: "3. Transport"
+        contents:
+          # ISE453-dev (2026-11-30): 3.1 to 3.4 and 4.1 to 4.3 are copied later, one at a
+          # time as ISE754-dev's citation sweep finishes each (initiation plan, copies C1 to
+          # C7). All seven copied 2026-12-04 at ISE754-dev 42e3496489, hrefs restored.
+          - text: "3.1: Overview of Freight Transport"
+            href: 3-transport/3-tran-1.qmd
+          - text: "3.2: One-Time Truck Shipments"
+            href: 3-transport/3-tran-2.qmd
+          - text: "3.3: Periodic Truck Shipments"
+            href: 3-transport/3-tran-3.qmd
+          - text: "3.4: Transshipment"
+            href: 3-transport/3-tran-4.qmd
+      - section: "4. Networks"
+        contents:
+          # SIDEBAR ENTRIES MAY BE SHORT FORMS (instructor, 2026-08-21). Four titles ran
+          # long enough to set the nav width for all 24 on every page. Their FULL titles are
+          # declared in tools/lecture_registry.py LONG_TITLES, and TITLE SYNC holds each
+          # lecture's own `title:` to that string, so the page keeps the full name while the
+          # nav, the schedule and the lectures index all take the short one from a single
+          # declaration. Add a short form by adding the full title there, not by editing a
+          # page title to match a nav label.
+          # ORDER SWAPPED 2026-10-09 (instructor): shortest paths first, so the Uber
+          # assignment can run on street-level road distances. Stems follow the
+          # numbers; docs/plans/ise754-4-net-1-plan-2026-10-09.md Sec. 2a.
+          - text: "4.1: Shortest Paths and Road Networks"
+            href: 4-networks/4-net-1.qmd
+          - text: "4.2: Network Flow and Bin Packing"
+            href: 4-networks/4-net-2.qmd
+          - text: "4.3: Prod-Inv: Single Product"
+            href: 4-networks/4-net-3.qmd
+          - text: "4.4: Prod-Inv: Multiple Products"
+            href: 4-networks/4-net-4.qmd
+      - section: "5. Routing"
+        contents:
+          - text: "5.1: Traveling Salesman Problem"
+            href: 5-routing/5-rte-1.qmd
+          - text: "5.2: Pickup and Delivery Routing"
+            href: 5-routing/5-rte-2.qmd
+          - text: "5.3: Vehicle Routing"
+            href: 5-routing/5-rte-3.qmd
+      - section: "6. Inventory"
+        contents:
+          # HYPHEN IN "One-Time-Safety" IS LOAD-BEARING (instructor, 2026-08-21). Working
+          # and economic are kinds of STOCK, not kinds of safety stock. Unhyphenated, the
+          # coordinated list makes "Safety Stock" the shared head noun and the reader gets
+          # "working safety stock" and "economic safety stock", neither of which exists.
+          # The hyphen binds One-Time-Safety into one modifier on Stock, so the three read
+          # as working stock, economic stock, and one-time-safety stock.
+          # RETITLED 2026-10-17 (instructor, docs/plans/inventory-topic-plan-2026-10-17.md):
+          # economic stock is recalled from 3.3 rather than titled, the hyphen stays for the
+          # same reason, and 6.3 becomes production system design (service, MTO, MTS) in
+          # place of multi-echelon, whose pooling concepts move to 6.2.
+          # "ECONOMIC" RESTORED 2026-11-06 (instructor): with periodic routing gone from 5.2,
+          # 3.3 is the only lecture that names economic stock, and 4.3 and 4.4 carry it
+          # unnamed; leaving it out of the title would make it the one role missing. Full
+          # title "Working, Economic, and One-Time-Safety Stock" (F24's, with the hyphen) in
+          # tools/lecture_registry.py LONG_TITLES; this is his 08-21 short form.
+          - text: "6.1: Work, Econ, One-Time-Safety Stock"
+            href: 6-inventory/6-inv-1.qmd
+          - text: "6.2: Periodic Safety Stock"
+            href: 6-inventory/6-inv-2.qmd
+          # 6.3 IS A NEW LECTURE IN AN OLD NUMBER (2026-12-07, card inv-scday): 6.2's Secs. 4
+          # and 5 moved whole to 6-inv-4.qmd, and Production System Design kept its stem,
+          # 6-inv-3, and became 6.4, so its identifiers, verdicts and rules stay its own.
+          - text: "6.3: Multi-Echelon Inventory"
+            href: 6-inventory/6-inv-4.qmd
+          - text: "6.4: Production System Design"
+            href: 6-inventory/6-inv-3.qmd
+      # NO REFERENCES ENTRY HERE, and its absence is the decision (instructor,
+      # 2026-09-06). It was added on 09-05 as a sidebar row pointing at a standalone
+      # `references.qmd`, which was wrong twice: he had asked for a top-level bullet on
+      # the LECTURE PAGE, which carries `sidebar: false` and so never showed it -- and
+      # when the link was finally found, it took him off that page: "The idea is to have
+      # references part of the same page as the lectures, so I can scroll down and then
+      # back up again."
+      #
+      # The references are now a SECTION of the generated `lectures.qmd`, inlined from
+      # `_references.md` by `tools/build_landing.py`. A sidebar row here would have to
+      # point either at a page that no longer exists or at `lectures.html#references`,
+      # and the edition deploy RENAMES lectures.html to index.html, so that href is
+      # correct in the dev render and a 404 on the published site. Every lecture page
+      # already reaches the lecture page through its header, which is the route.
+
+format:
+  revealjs:
+    theme: default
+    slide-number: true
+    transition: fade
+  html:
+    theme:
+      - cosmo
+      - _common/styles/lecture.scss
+    toc: true
+    toc-depth: 2
+    # "Sections", not Quarto's "On this page" (instructor, 2026-08-29). The margin
+    # nav now carries THREE lists -- Sections, Models, Examples -- so the first one
+    # needs a name of its own rather than a name for the whole column. The other two
+    # headings are injected after the render by tools/build_xref_index.py; only this
+    # one is Quarto's to title, which is why it is set here and they are not.
+    # It reaches EVERY page, including the syllabus and the lecture index, where the
+    # section list is the only one and "Sections" still names it correctly.
+    toc-title: "Sections"
+    # Body measure and margin column, set explicitly (2026-08-23). Quarto's
+    # docked-sidebar default gave a 699px body and left 629px of dead space to
+    # the right of the section list at 1920px; a wider body and a usable margin
+    # column both fit, and were never a trade-off.
+    #
+    # 900px here yields 799px of measure -- Quarto subtracts about 101px of
+    # gutter -- chosen from measurement in Chrome rather than taste:
+    #   * equations were NOT the constraint. The widest display equation in the
+    #     course is 635px (1.3), against 565px in 2.2 and 539px in 2.3, so every
+    #     one already fitted inside the old 699px.
+    #   * prose is the constraint. 799px gives 94 characters per line at 17px,
+    #     just past the classic 90-character ceiling; 899px gave 106, clearly too
+    #     long, and 699px gave 82.
+    #   * figures are the real gain: every one may now draw 14% wider.
+    # Anything genuinely wider than the measure belongs in .column-body-outset,
+    # which reaches past the body without stretching the prose.
+    grid:
+      sidebar-width: 250px
+      body-width: 900px
+      margin-width: 300px
+      gutter-width: 1.5rem
+    # KaTeX is the standard for ALL lectures — do not override per-lecture.
+    # (KaTeX renders client-side; if a tapped .html shows raw LaTeX on iPhone
+    #  that's iOS Quick Look not running JS — view the lecture via a URL in
+    #  Safari, e.g. the hosted GitHub Pages page, where KaTeX renders fine.)
+    html-math-method: katex
+    # Ship mermaid.js on every page. It is normally bundled only when Quarto SEES a
+    # ```{mermaid} cell, and under `engine: julia` such a cell is claimed by the engine
+    # and echoed as a highlighted code block instead of becoming a diagram -- so the
+    # diagrams are written as raw <pre class="mermaid"> blocks, which Quarto cannot
+    # detect. Naming the format key here is what loads the library for them.
+    mermaid:
+      theme: neutral
+    embed-resources: true
+    code-fold: false
+    # LINE NUMBERS ON EVERY STUDENT-FACING CODE BLOCK (instructor, 2026-08-24).
+    # So a video recording can say "line 7" instead of pointing a mouse, and a
+    # student in a review session can name the line they do not follow. The
+    # widened body (see grid: above) is what made room for the gutter.
+    code-line-numbers: true
+    fig-align: center
+    number-sections: false
+    anchor-sections: true
+    highlight-style: github
+    lightbox: true
+    crossrefs-hover: true
+    footnotes-hover: true
+    code-annotations: select
+    # The track-changes review styling and the KaTeX pin now live in
+    # `_common/styles/review-marks.html` so a WITHHELD lecture's own YAML
+    # can include the same file. A withheld lecture renders OUTSIDE the
+    # project, so anything declared only here never reaches it -- which is
+    # how 2.5 came to be reviewed with every region unstyled.
+    include-in-header:
+      - _common/styles/review-marks.html
+    include-after-body:
+      file: _common/scripts/lecture-sticky.html
+
+engine: julia
+
+# eq-align: rewrites display equations inside `::: {.eq-align}` divs so a
+# group of separately numbered equations aligns at "=" (see
+# _extensions/eq-align/eq-align.lua and the .eq-align CSS in
+# include-in-header above). Runs before Quarto's crossref filters, so each
+# equation keeps its own number and @eq- reference.
+filters:
+  # Drops every HTML comment written in a page's body, which Pandoc otherwise passes into
+  # the page's public source (his ruling of 2026-12-06; the filter's header carries the
+  # measurement, and tools/check_page_comments.py holds it).
+  - _extensions/strip-html-comments.lua
+  - eq-align
+  # Binds punctuation to the inline math it follows, so a comma or a closing
+  # paren cannot wrap onto the next line by itself (2026-08-19; the header of
+  # _extensions/bind-math-punct.lua carries the measurements and the reason no
+  # CSS can do this).
+  - _extensions/bind-math-punct.lua
+  # Reserves the margin column on every page, so the body measure is a property
+  # of the project rather than of whether an author happened to write an insight
+  # (2026-08-23; the filter's header carries the measurements and the case).
+  - _extensions/reserve-margin.lua
+  # Marks a table's short first-column cells as row labels, which lecture.scss keeps
+  # on one line on a phone (2026-10-25, capture 4-net-4 #85; the filter's header
+  # carries the measurement, and tools/check_phone_tables.py measures the page).
+  - _extensions/keep-row-labels.lua
+
+# Note (2026-06-17): Smart App Control was turned OFF on the desktop, so
+# Julia can load/write cached pkgimages again — the `--pkgimages=no`
+# exeflag workaround has been removed for fast precompiled renders. If a
+# render ever hits the 0xc0e90002 "Bad Image" block on another machine
+# (an unconfirmed enterprise-WDAC case), restore:
+#   julia:
+#     exeflags: ["--pkgimages=no"]
+
+execute:
+  # freeze ON, BEHIND A GUARD (2026-10-15; it was off from 2026-06-06). Quarto 1.8.27,
+  # measured that day: `auto` hashes the WHOLE .qmd, so a prose edit re-executes, but it
+  # never sees a data file, a shared script or the environment a lecture reads, so an
+  # edit to one of those rendered stale. (`true` never re-executes at all, and is the
+  # 2026-06-06 stale-prose failure.) tools/freeze_guard.py closes that hole: before every
+  # publish.py render it hashes each lecture's inputs -- the .qmd, _common/julia/, the
+  # Project/Manifest pair, its topic's data/, any file its Julia names, this execute
+  # block, the Quarto and Julia versions -- and deletes the _freeze entry of every
+  # lecture whose inputs changed, so exactly those execute. `python tools/publish.py
+  # --full` re-executes everything and fails on any page that differs from its frozen
+  # copy (a missed dependency). A single-file `quarto render <file>` always executes.
+  # Do not set `true`, and do not render the whole project with a bare `quarto render`:
+  # only publish.py runs the guard.
+  freeze: auto
+  echo: true
+  warning: false
+  daemon: 600
+
+language:
+  # Source references carried into lectures are the chapter's endnotes; Quarto
+  # already renders footnotes at the document end (role=doc-endnotes), so relabel
+  # the section heading "Footnotes" -> "Endnotes" to match the source convention.
+  section-title-footnotes: "Endnotes"
+
+crossref:
+  # Abbreviate equation references: "@eq-x" renders "Eq. 3", not "Equation 3".
+  eq-prefix: "Eq."
+  # Abbreviate figure references: "@fig-x" renders "Fig. 3", not "Figure 3".
+  # Captions are unaffected (default fig-title) and still read "Figure 3:".
+  fig-prefix: "Fig."
+  # A Model is a first-class, auto-numbered, cross-referenceable float, like a
+  # figure or table, but with its own counter (so "Model 1" never collides with
+  # "Example 1" — the type word disambiguates). The model's identity is this
+  # single flat number; its internal spec/plan/implementation rungs are labelled
+  # by role (concept / formulation / instance), NOT by hierarchical numbers.
+  # In-lecture: @mdl-eoq -> "Model 1". Cross-lecture: {{< xref 1.5 mdl-eoq >}}.
+  custom:
+    - kind: float
+      reference-prefix: "Model"
+      key: "mdl"
+
+editor:
+  markdown:
+    wrap: none   # One line per paragraph — the visual editor's stable canonical
+                 # form. (Valid values: none | sentence | <column>; NOT "preserve".)
+                 # A fixed wrap keeps visual-editor saves idempotent, so a real
+                 # edit yields a clean diff instead of a whole-file reflow.

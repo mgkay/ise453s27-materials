@@ -1,0 +1,20 @@
+{
+  "description": "ISE 453: Claude Code's own edits keep to the AI reach the dashboard decides; the Stop hook returns Claude to the dashboard's AI panel while the student is in it.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "julia --startup-file=no --history-file=no \"${CLAUDE_PLUGIN_ROOT}/hooks/reach_check.jl\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "julia --startup-file=no --history-file=no \"${CLAUDE_PLUGIN_ROOT}/hooks/panel_stop.jl\"", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

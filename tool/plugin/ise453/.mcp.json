@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "ise453": {
+      "command": "julia",
+      "args": ["--startup-file=no", "--history-file=no", "${CLAUDE_PLUGIN_ROOT}/relay.jl"],
+      "env": { "ISE453_PANEL_WAIT": "1500" },
+      "timeout": 1800000
+    }
+  }
+}
