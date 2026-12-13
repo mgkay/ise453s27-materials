@@ -242,12 +242,12 @@
     for (const m of meetings()) {
       const ans = answerOf(m), r = ans && actRelease(m);
       if (ans && ans.released && ans.on === today && r && r.released)
-        out.push({ date: today, label: "In class " + mShort(m) + ": answer released", when: "since today", fresh: true, act: () => openAnswer(m, "todo") });
+        out.push({ date: today, label: "In class " + mShort(m) + ": answer released", when: "since today", fresh: true, inclass: m.date, note: "answer released today", act: () => openAnswer(m, "todo") });
     }
     for (const [id, s] of Object.entries(st.solutions || {})) {
       if (!s.open || !s.assessed || today > s.assessed) continue;
       const it = workItems().get(id);
-      out.push({ date: s.assessed, label: (it ? it.label : id) + ": rehearse the posted solution", when: "before class",
+      out.push({ date: s.assessed, label: (it ? it.label : id) + ": rehearse the posted solution", when: "before class", work: id, note: "rehearse the posted solution",
                  act: async () => { await go("work", "overview", "todo", null, id); const b = document.querySelector("#place .pit.posted"); if (b) b.click(); } });
     }
     return out;

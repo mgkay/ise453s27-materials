@@ -8,9 +8,9 @@
 //   course state reloads (a release changes the reach without a change of place). The server
 //   answers the reach in force, which the AI line shows (index.html, aiLine) and Claude Code's
 //   course tools obey.
-// - Open Claude Code: a button beside the AI line in the status bar, and an entry in the script's
-//   ⋯ menu, its right-click menu and ISE 453 ▾. The server opens a terminal running `claude` in
-//   the course folder; the page never names the folder.
+// - Open Claude Code: the AI panel's start, shown while no assistant is connected (round 3, card
+//   6); the script's ⋯ menu, its right-click menu and ISE 453 ▾ open the panel. The server opens a
+//   terminal running `claude` in the course folder; the page never names the folder.
 //
 // For other features: T453.link.sync() reports now and returns the server's answer;
 // T453.link.setClosed(true) when the student closes an activity (every course tool then answers
@@ -18,7 +18,7 @@
 // of its own (a view whose top is "review" is the review already), and with script (its path in
 // the course folder) the script it works on, reported as the one in front while the view is shown.
 (function () {
-  const L = T453.link = { closed: false, key: "", state: null, places: {}, lastOpen: null };
+  const L = T453.link = { closed: false, key: "", state: null, places: {}, lastOpen: null, draft: null };
   T453.linkReach = null;
 
   function placeReport() {
@@ -47,7 +47,9 @@
       sel = { from: a.line + 1, to: Math.max(a.line, b.ch === 0 && b.line > a.line ? b.line - 1 : b.line) + 1 };
     }
     const place = placeReport();         // a feature's view may name the script it works on (the workbench)
-    return { rel: tool ? file.rel : String(place.script || ""), place, closed: L.closed, sel };
+    // The client project's request as typed and not yet sent (B3): only from the project's own place.
+    const draft = place.kind === "project" && L.draft ? L.draft(place.id) : null;
+    return { rel: tool ? file.rel : String(place.script || ""), place, closed: L.closed, sel, draft };
   }
   // One report at a time, in order, so the server's focus and the AI line follow the last one.
   let chain = Promise.resolve(null);
@@ -87,14 +89,17 @@
     return d;
   }
   L.open = openClaude;
-  const TIP = "Claude Code in a terminal of its own, in the course folder, listening in the AI panel. With the course plugin " +
-              "installed it reads the dashboard's place, the script in front and its last error, within the AI reach the AI line shows.";
-  const b = el("button", "sbi", "Open Claude Code ↗");
-  b.id = "c-claude";
-  b.title = TIP;
-  b.addEventListener("click", () => openClaude("statusbar"));
-  $("c-ai").after(b);
-  T453.registerCommand({ menu: "more", label: "Open Claude Code ↗", act: () => openClaude("more-menu") });
-  T453.registerCommand({ menu: "script", label: "Open Claude Code ↗", sub: "it can read the lines selected here", act: () => openClaude("script-menu") });
-  T453.registerCommand({ menu: "space", label: "Open Claude Code ↗", sub: "in the course folder, linked to this dashboard", act: () => openClaude("space"), when: (info) => !info.other });
+  // One way in to the AI (round 3, card 6, his ruling of 12/08): the status bar keeps the AI line
+  // and AI panel, and Claude Code starts from the panel's own start, shown only while no assistant
+  // is connected; the menus open the panel. A second Claude Code, started while one listened,
+  // answered the same entries on 12/08; the server refuses that too (/api/link/open-claude).
+  const toPanel = (how) => {
+    if (!T453.panel) return openClaude(how);
+    track("ai-panel", { how });
+    return T453.panel.state && T453.panel.state.open ? T453.panel.show() : T453.panel.open();
+  };
+  const SUB = "write to the assistant; Claude Code starts from there when none is listening";
+  T453.registerCommand({ menu: "more", label: "AI panel", sub: SUB, act: () => toPanel("more-menu") });
+  T453.registerCommand({ menu: "script", label: "AI panel", sub: "the assistant can read the lines selected here", act: () => toPanel("script-menu") });
+  T453.registerCommand({ menu: "space", label: "AI panel", sub: SUB, act: () => toPanel("space"), when: (info) => !info.other });
 })();

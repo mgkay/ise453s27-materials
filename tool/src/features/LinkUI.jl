@@ -23,8 +23,12 @@ Base.@kwdef mutable struct LinkFocus
     place::Dict{String,Any} = Dict{String,Any}()        # "kind", "id", "title"
     closed::Bool = false                                # the activity is closed: every tool but where_am_i says goodbye
     selection::Union{Nothing,Dict{String,Any}} = nothing   # "from", "to": the lines selected (1-based)
+    draft::Union{Nothing,Dict{String,Any}} = nothing       # the client project's request as typed: "proj", "text", "reviewing" (B3)
 end
 const LINK_FOCUS = Ref(LinkFocus())
+
+# The project's reach, for its scripts and, with no script in front, for its page (the client's requests, B3).
+const LINK_PROJECT_REACH = Link.Reach(5, "a project: full reach all term; the in-class authentication checks the content")
 
 # The reach of a script whose header sets none: the dashboard's own rules, which the page's AI line
 # repeated before (a lecture's script and a homework script 2 in phase A, a project 5).
@@ -33,7 +37,7 @@ function link_default(t::Tool, path)
     rel = relp(t, path)
     (isother(rel) || startswith(rel, "..")) && return Link.NO_SETTING
     ir = item_rel(t, rel)       # the path as the items folder's own, whichever layout (nothing when not under it)
-    ir !== nothing && occursin(r"^proj[^/]*/", ir) && return Link.Reach(5, "a project: full reach all term; the in-class authentication checks the content")
+    ir !== nothing && occursin(r"^proj[^/]*/", ir) && return LINK_PROJECT_REACH
     startswith(rel, "lectures/") && return Link.Reach(2, "a lecture's script in phase A: explain, never edit")
     ir !== nothing && occursin(r"^hw\d+/", ir) && return Link.Reach(2, "a homework script in phase A: explain, never edit")
     return Link.NO_SETTING
@@ -45,7 +49,8 @@ const LINK_LECTURE_REACH = Link.Reach(2, "the course's lectures in phase A: expl
 # The student's working copy of a course script is the student's to edit (or an assistant's, at
 # reach 5 elsewhere), so its header never sets its reach (the TA's trial: "#! ai: 5" in HW 1 Q1's
 # copy moved it from 2 to 5). The course's own copy decides, the one the student cannot edit,
-# matched by the script's path: a work item's work/<item>/<item>-<q>.jl is <item>/<q>.jl in
+# matched by the script's path: an in-class activity's work file, course mode, is its script in
+# handouts/released/<activity id>/ (ica_course_copy); a work item's work/<item>/<item>-<q>.jl is <item>/<q>.jl in
 # handouts/, materials/ or the sample's release stand-in (course_script); a lecture's copy
 # lectures/<stem>.student.jl is the lecture's student script; any other script, the same path under
 # handouts/ or materials/ beside the student root, or in the sample's originals (the in-class
@@ -53,6 +58,8 @@ const LINK_LECTURE_REACH = Link.Reach(2, "the course's lectures in phase A: expl
 function link_course_copy(t::Tool, path)
     rel = relp(t, path)
     (isempty(rel) || isother(rel) || startswith(rel, "..")) && return ""
+    c = ica_course_copy_of(t, joinpath(t.root, split(rel, '/')...))
+    isempty(c) || return c
     ir = item_rel(t, rel)
     m = ir === nothing ? nothing : match(r"^([a-z0-9]+)/\1-([a-z0-9]+)\.jl$", ir)
     m === nothing || return course_script(t, String(m[1]), String(m[2]))
@@ -130,11 +137,13 @@ end
 
 # The reach in force: the review's panel 3 (its own page, while it is open); a page with no script
 # in front, a lecture or a class day 2 (the course's lectures, which are posted; a review not open
-# reads as its class day) and anything else 0; else the script's own (link_script_reach).
+# reads as its class day) and anything else 0 (Link.NOTHING_OPEN, which a waiting panel_wait outlasts);
+# else the script's own (link_script_reach).
 function link_reach(t::Tool, script, place)
     kind = String(get(place, "kind", ""))
     kind == "review" && isempty(script) && return link_review_open(place) ? LINK_REVIEW_REACH : LINK_LECTURE_REACH
-    isempty(script) && return kind in ("lecture", "class") ? LINK_LECTURE_REACH : Link.NO_SETTING
+    kind == "project" && isempty(script) && occursin(r"^proj\d+$", String(get(place, "id", ""))) && return LINK_PROJECT_REACH
+    isempty(script) && return kind in ("lecture", "class") ? LINK_LECTURE_REACH : Link.NOTHING_OPEN
     return link_script_reach(t, script)
 end
 
@@ -156,6 +165,7 @@ function link_ctx(t::Tool)
     s = isempty(script) ? nothing : get(t.sessions, script, nothing)
     focus = Dict{String,Any}()
     f.selection === nothing || (focus["selection"] = copy(f.selection))
+    f.draft === nothing || (focus["draft"] = copy(f.draft))
     return Link.Ctx(root = t.root, script = script, place = copy(f.place), reach = link_reach(t, script, f.place),
                     last_error = s === nothing ? nothing : s.lasterr, closed = f.closed, lecture_root = lecture_root(),
                     worker = link_worker_words(s), reach_for = p -> link_script_reach(t, p),
@@ -174,8 +184,13 @@ function link_read_focus(body)
         b = get(sel, :to, nothing) isa Integer ? Int(sel[:to]) : a
         a >= 1 && (selection = Dict{String,Any}("from" => min(a, b), "to" => max(a, b)))
     end
+    # The client project's request as typed in the box (B3), only from the project's place; capped.
+    dr = get(body, :draft, nothing)
+    draft = dr isa AbstractDict && get(place, "kind", "") == "project" ?
+        Dict{String,Any}("proj" => lstr(get(dr, :proj, "")), "text" => first(lstr(get(dr, :text, "")), 20_000),
+                         "reviewing" => get(dr, :reviewing, false) === true) : nothing
     return LinkFocus(rel = lstr(get(body, :rel, "")), place = place, closed = get(body, :closed, false) === true,
-                     selection = selection)
+                     selection = selection, draft = draft)
 end
 
 route!("/api/link/focus", (t, req, body) -> begin
@@ -200,6 +215,9 @@ route!("/api/link/open-claude", (t, req, body) -> begin
     dir = link_claude_folder(t)
     dry = !isempty(SCENARIOS)                 # the use-case scripts open no window
     panel = body !== nothing && get(body, :panel, false) === true
+    # One assistant at a time in the panel (round 3, card 6): a second would answer the same entries.
+    panel && isdefined(@__MODULE__, :panel_connected) && panel_connected() &&
+        return (ok = false, message = "An assistant is already listening in the AI panel: write to it there.", folder = basename(dir), command = nothing)
     r = Link.open_claude(dir; dry_run = dry, claude = dry ? "claude" : nothing, prompt = panel ? LINK_PANEL_PROMPT : "")
     msg = dry && r.ok ? r.message * " (The use-case scripts open no window; the command: " * join(r.command, " ") * ")" : r.message
     return (ok = r.ok, message = msg, folder = basename(dir), command = dry ? join(r.command, " ") : nothing)
@@ -458,7 +476,7 @@ function lt_review_state(ctx::Link.Ctx, args)
         return Link.failure("review_state", ctx, "No review is open in the dashboard: the student opens it from the class day or To do.")
     # From the end of the review's talk (the record, or Done) to the end of the run, and past its
     # due time, the review is closed to the link, whatever the page last reported.
-    rv_link_closed(ctx) && return Link.closed_answer("review_state", ctx)
+    rv_link_closed(ctx; talk = true) && return Link.closed_answer("review_state", ctx)
     id = String(get(ctx.place, "id", ""))
     stem = id
     if occursin(r"^\d+\.\d+$", id) && !isempty(ctx.lecture_root)

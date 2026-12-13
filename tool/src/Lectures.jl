@@ -1053,10 +1053,12 @@ end
 function build_page(root, L::Lec, siteurl)
     text = isfile(twin_path(root, L)) ? read(twin_path(root, L), String) : ""
     bs = blocks(root, L)
-    byname = Dict{String,Block}()
+    # By title; blocks that share a title (4.3's "production, then demand", 5.3's "the routes on a
+    # map") are told apart by number: a twin block takes the one of its number, else the next unplaced.
+    byname = Dict{String,Vector{Block}}()
     for b in bs
         b.kind === :setup && continue
-        byname[normtitle(b.title) * "|" * string(b.kind === :model)] = b
+        push!(get!(byname, normtitle(b.title) * "|" * string(b.kind === :model), Block[]), b)
     end
     segs = Any[]
     title = "Lecture $(L.id)"
@@ -1068,11 +1070,16 @@ function build_page(root, L::Lec, siteurl)
         if c.t === :fence
             if c.lang == "julia"
                 l1 = first(split(c.text, "\n"))
+                # A one-line block carries its header as a trailing comment ("yᵒ  # Code block 10: inventory"),
+                # as parse_script reads it in the script.
                 m = match(CBLOCK, l1)
+                m === nothing && !startswith(lstrip(l1), "#") && (m = match(CBTRAIL, l1))
                 mm = match(MODEL, l1)
                 key = m !== nothing ? normtitle(m[2]) * "|false" : mm !== nothing ? normtitle(mm[1]) * "|true" : ""
-                b = get(byname, key, nothing)
-                if b !== nothing && !(b.id in placed)
+                cands = [x for x in get(byname, key, Block[]) if !(x.id in placed)]
+                i = isempty(cands) ? nothing : something(findfirst(x -> m !== nothing && x.n == parse(Int, m[1]), cands), 1)
+                b = i === nothing ? nothing : cands[i]
+                if b !== nothing
                     push!(placed, b.id)
                     push!(segs, (t = "code", block = b.id, sec = sec, ex = ex))
                 else

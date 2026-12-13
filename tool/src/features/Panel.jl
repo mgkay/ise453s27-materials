@@ -11,7 +11,9 @@ call, registered with Link.register_tool!:
   panel_wait(after, seconds)  the entries after cursor `after` (kept, never removed), with the
                               place, the reach in force and the place's guidance; waits up to the
                               bound the caller allows (Link.wait_bound), then answers "waiting";
-                              "closed" when the panel is closed, the activity closed, or the reach 0
+                              "closed" when the panel is closed, the activity closed, or the panel
+                              quiet past the idle limit (an hour; panel_idle_why); where AI is off,
+                              it goes on waiting
   panel_say(text)             the assistant's message in the panel (Markdown; the page sanitizes it)
   panel_end(reason)           the assistant leaves the loop; the panel says so
 
@@ -38,6 +40,7 @@ Base.@kwdef mutable struct PanelState
     last_call::Float64 = 0.0                                  # any link tool call (the assistant at work)
     last_return::Float64 = 0.0                                # a panel_wait's return
     last_status::String = ""                                  # and what it answered
+    last_entry::Float64 = 0.0                                 # the newest entry, any who (the idle limit)
     ended::Bool = false                                       # panel_end, until the next panel_wait
     end_reason::String = ""
     proposals::Dict{Int,Dict{String,Any}} = Dict{Int,Dict{String,Any}}()
@@ -52,7 +55,48 @@ const PANEL_MAX_TEXT = 20_000
 const PANEL_WORKING_S = 600      # the assistant counts as at work this long after its last call
 const PANEL_LINE = "Call the ise453 panel_wait tool with after = 0, and follow what it returns."
 
+# An idle panel lets its assistant go (activities-e8's report of 12/09: a panel left open at a
+# page with AI off kept one waiting about 20 hours, a new assistant turn every 25 minutes). After
+# this many minutes with no entry in the panel, from the student, the assistant or the dashboard,
+# panel_wait answers "closed" and the assistant leaves; the panel itself stays open and takes the
+# student's next entry, and the student starts an assistant again from it. PROTO_PANEL_IDLE_MIN
+# sets the limit; 0 turns it off.
+panel_idle_min() = something(tryparse(Float64, get(ENV, "PROTO_PANEL_IDLE_MIN", "60")), 60.0)
+function panel_idle_why(p = PANEL[])
+    lim = panel_idle_min()
+    (lim > 0 && p.last_entry > 0 && time() - p.last_entry >= 60 * lim) || return ""
+    return "the panel has been quiet for $(round(Int, lim)) minutes"
+end
+
 pnow() = Dates.format(now(), "HH:MM:SS")
+
+# The conversation of a script, kept beside it (his ruling of 12/12, card 8): at each Submit, the
+# panel's entries written while that script was open and not yet in the file are appended to
+# <stem>-ai.md, one line each. The panel keeps its entries only in memory; this file is what a
+# restart does not lose, and what Submit sends. It holds what the panel saw: at level 5, Claude
+# Code's own terminal talk and its direct edits never pass through the dashboard.
+const AI_WRITTEN = Dict{String,Int}()
+push!(SCENARIO_RESET, (t, run) -> empty!(AI_WRITTEN))
+function write_ai!(t, s)
+    p = PANEL[]
+    rel = slash(relp(t, s.path))
+    last = get(AI_WRITTEN, s.path, 0)
+    last > p.seq && (last = 0)
+    here(e) = (er = slash(string(get(e, "rel", ""))); !isempty(er) && (er == rel || endswith(er, "/" * rel) || endswith(rel, "/" * er)))
+    mine = [e for e in p.entries if e["n"] > last && e["kind"] != "session" && here(e)]
+    isempty(mine) && return 0
+    fresh = !isfile(ai_file(s))
+    open(ai_file(s), "a") do io
+        fresh && println(io, "# AI conversation for ", basename(s.path), "\n\nWhat the dashboard's AI panel saw: the talk, the proposals, the decisions and the runs.\n")
+        for e in mine
+            who = e["who"] == "student" ? "Student" : e["who"] == "assistant" ? "Assistant" : "Dashboard"
+            txt = replace(strip(String(e["text"])), r"\s*\r?\n\s*" => " ")
+            println(io, "- ", e["at"], " ", who, " (", e["kind"], "): ", txt)
+        end
+    end
+    AI_WRITTEN[s.path] = p.entries[end]["n"]
+    return length(mine)
+end
 function panel_log!(ev::Dict{String,Any})
     c = PANEL[].calls
     ev["t"] = time()
@@ -66,9 +110,10 @@ end
 
 An entry in the panel, numbered n: `who` is "student", "assistant" or "dashboard" (the page and
 features); `kind` names it ("text" what the student typed, "say", "end", "open", "close",
-"proposal", "decision", "ran", or a feature's own, such as the review's "record"). The page shows
-it and calls the handlers its T453.panel.on(kind) registered. Every entry not the assistant's own
-reaches the assistant through panel_wait.
+"proposal", "decision", "ran", "session" (a new assistant's first wait), or a feature's own, such
+as the review's "record"). The page shows it and calls the handlers its T453.panel.on(kind)
+registered. Every entry not the assistant's own, but for "session", reaches the assistant through
+panel_wait.
 """
 function panel_post!(kind::AbstractString, text::AbstractString; who::AbstractString = "dashboard", data = nothing)
     who in ("student", "assistant", "dashboard") || error("an entry's who is student, assistant or dashboard: $who")
@@ -76,7 +121,13 @@ function panel_post!(kind::AbstractString, text::AbstractString; who::AbstractSt
     p.seq += 1
     e = Dict{String,Any}("n" => p.seq, "who" => String(who), "kind" => String(kind), "text" => String(text), "at" => pnow())
     data === nothing || (e["data"] = data)
+    # The place it was written at, by its title: the panel draws a line where the place changes
+    # and folds the talk at earlier places (round 3, card 2). An opening names its own place.
+    pl = data isa AbstractDict && get(data, "place", nothing) isa AbstractDict ? data["place"] : LINK_FOCUS[].place
+    e["where"] = String(get(pl, "title", ""))
+    e["rel"] = slash(LINK_FOCUS[].rel)          # the script open when it was written (the conversation file, card 8)
     push!(p.entries, e)
+    p.last_entry = time()
     return p.seq
 end
 
@@ -199,23 +250,29 @@ function panel_start()
 end
 function panel_since(after::Integer)
     a = after <= 0 ? panel_start() : after
-    return [e for e in PANEL[].entries if e["n"] > a && e["who"] != "assistant"]
+    return [e for e in PANEL[].entries if e["n"] > a && e["who"] != "assistant" && e["kind"] != "session"]
 end
 
 # Why the panel is closed to the assistant, or "". `feature = false` leaves out the place's own
-# hook (a waiting panel_wait asks it once a second, not at every step).
-function panel_closed_why(c::Link.Ctx; feature::Bool = true)
+# hook (a waiting panel_wait asks it once a second, not at every step). `passing = true` (the
+# wait) does not count AI off as closed: the assistant pauses there and waits, and the next entry
+# from a place with AI reaches it with that place's rules (his ruling of 12/08, round 3, card 1,
+# A). Leaving bought nothing, since the student's terminal stays open either way, and it left a
+# second terminal and a goodbye behind. A page with no script open is AI off too. The panel takes
+# no entry where AI is off all the same, and the link reads nothing there. A closed activity and a
+# feature's own end of the talk (the review's) still close it.
+function panel_closed_why(c::Link.Ctx; feature::Bool = true, passing::Bool = false)
     c.closed && return "the activity is closed in the dashboard"
     PANEL[].open || return "the student has closed the dashboard's AI panel (or not opened it)"
-    c.reach.level == 0 && return "AI is off where the student is: " * c.reach.why
+    c.reach.level == 0 && !passing && return "AI is off where the student is: " * c.reach.why
     return feature ? panel_feature_closed(c) : ""
 end
 
 const PANEL_REACH_GUIDANCE = (
-    "AI reach 0: nothing through the dashboard.",
-    "AI reach 1 (hand-off): use only what the student writes in the panel; read nothing through the dashboard " *
+    "AI reach 0 (off): nothing through the dashboard.",
+    "AI reach 1 (hand-off only): use only what the student writes in the panel; read nothing through the dashboard " *
     "and write no code for the student's script.",
-    "AI reach 2 (read and explain): read what the student asks about with read_script, selected_code, explain_error, " *
+    "AI reach 2 (explain only): read what the student asks about with read_script, selected_code, explain_error, " *
     "lecture_block and find_in_lectures; explain the concept and point at the lecture blocks and the lines, by number, " *
     "where it is worked. Never state or confirm a value, a result or the missing expression of a homework line the " *
     "student has not solved: not in code, not in words, not as a yes or no to the student's guess (\"is it 20?\", " *
@@ -225,13 +282,15 @@ const PANEL_REACH_GUIDANCE = (
     "AI reach 3 (talk it over, gated): as at reach 2, and hand_work for a study guide's first slip once its answer is " *
     "released: name the first step where the student's work parts from the answer, and do not redo the work. Give a " *
     "value only after the student's own entry for it is saved.",
-    "AI reach 4 (propose changes): read as at reach 2, and propose a change to the script with propose_edit: the exact " *
+    "AI reach 4 (proposes changes): read as at reach 2, and propose a change to the script with propose_edit: the exact " *
     "lines to replace, copied from read_script without their numbers, their replacement, and one line on why. Before " *
     "the student chooses, ask what the change will do. The student accepts or rejects it in the panel, and the choice " *
-    "comes back through panel_wait. Never edit the file directly, and run nothing.",
+    "comes back through panel_wait. The student writes a prediction before Accept works; it comes back with the choice. " *
+    "see_figures shows the figures of the student's latest run, as pictures: look before proposing a change to a plot. " *
+    "Never edit the file directly, and run nothing.",
     "AI reach 5 (full): read, edit and run freely. Prefer propose_edit for a change the student should see before it " *
     "lands; run_script runs the script (the whole file from a fresh start, or one cell) in its own Julia session in " *
-    "the dashboard and shows the run in the panel. Editing the file directly is allowed here; the dashboard shows the " *
+    "the dashboard and shows the run in the panel, and see_figures shows the figures of the latest run as pictures. Editing the file directly is allowed here; the dashboard shows the " *
     "changed file.")
 
 function panel_guidance(c::Link.Ctx)
@@ -241,7 +300,9 @@ function panel_guidance(c::Link.Ctx)
     head = "The student is at " * (isempty(title) ? "a page of the dashboard" : title) *
            (isempty(c.script) ? "" : ", with the script " * Link.relpath_shown(c, c.script) * " in front") * "."
     body = g === nothing || isempty(strip(string(g))) ? PANEL_REACH_GUIDANCE[c.reach.level+1] : string(g)
-    return head * " " * body * " Answer in the panel with panel_say, in short Markdown; the student does not see the terminal."
+    return head * " " * body * " Answer in the panel with panel_say, in short Markdown; the student does not see the terminal. " *
+           "What you may do here is \"AI: $(Link.reach_name(c.reach))\" on the dashboard's AI line: say it in those words " *
+           "when it matters, never as \"reach $(c.reach.level)\"."
 end
 
 intarg(x) = x isa Integer ? Int(x) : x isa AbstractFloat && isinteger(x) ? Int(x) : x isa AbstractString ? tryparse(Int, strip(x)) : nothing
@@ -255,6 +316,12 @@ function pt_wait(ctx::Link.Ctx, args)
     after = intarg(get(args, "after", nothing))
     after === nothing && return Link.failure("panel_wait", ctx, "Give after: 0 on the first call, then the cursor the last panel_wait gave.")
     secs = Link.wait_bound(ctx, get(args, "seconds", nothing))
+    # A new assistant's first wait marks a new session in the panel (his live test of 12/08: with
+    # the old talk above and nothing between, what was new was not clear). The page draws it as a
+    # dashed line and folds the sessions before it; the assistant is not handed it (panel_since).
+    # Not on a closed panel: that wait answers "closed" at once, and no session follows.
+    (after <= 0 && p.open && !panel_connected(p)) &&
+        panel_post!("session", "A new session: the assistant started listening.")
     p.ended = false
     id = (p.nwait += 1)
     rid = ctx.request_id === nothing ? "" : string(ctx.request_id)
@@ -262,14 +329,17 @@ function pt_wait(ctx::Link.Ctx, args)
     t0 = time()
     c, checked = ctx, t0
     fwhy = panel_feature_closed(c)                            # the place's own hook: once a second
-    status, why, es = "waiting", "", Dict{String,Any}[]
+    status, why, es, idle = "waiting", "", Dict{String,Any}[], false
     panel_log!(Dict{String,Any}("event" => "wait", "after" => after, "bound" => secs))
     try
         while true
-            why = panel_closed_why(c; feature = false)
+            why = panel_closed_why(c; feature = false, passing = true)
             isempty(why) && (why = fwhy)
+            isempty(why) && (why = panel_idle_why(p); idle = !isempty(why))
             isempty(why) || (status = "closed"; break)
-            es = panel_since(after)
+            # Where AI is off the assistant pauses: nothing reaches it there, not even the
+            # dashboard's notes (an opening, a run); they come with the next place with AI.
+            es = c.reach.level == 0 ? Dict{String,Any}[] : panel_since(after)
             isempty(es) || (status = "message"; break)
             if !isempty(rid) && rid in p.cancelled
                 delete!(p.cancelled, rid)
@@ -293,6 +363,15 @@ function pt_wait(ctx::Link.Ctx, args)
         p.last_return = time()
         p.last_status = status
     end
+    # An entry may come within the second after the student moved (from a page with no script to
+    # its question): its guidance is the place's where the student is now.
+    if status == "message" && c.again !== nothing
+        c = try
+            c.again()
+        catch
+            c
+        end
+    end
     waited = round(Int, time() - t0)
     panel_log!(Dict{String,Any}("event" => "return", "status" => status, "waited" => waited, "entries" => length(es)))
     cursor = status == "closed" || status == "cancelled" ? max(after, 0) : p.seq
@@ -310,6 +389,9 @@ function pt_wait(ctx::Link.Ctx, args)
         "The student wrote in the dashboard's AI panel (entries below). Answer with panel_say (the student reads only the panel), within the guidance below; then call panel_wait with after = $cursor." :
                    status == "waiting" ?
         "No new entry in the panel; the last guidance stands. Call panel_wait again with after = $cursor (leave out seconds), and write nothing in between." :
+                   status == "closed" && idle ?
+        "Closed: $why. Do not wait again, and write nothing in the panel (the student is away): call panel_end with " *
+        "reason \"the panel was quiet\" and stop. The panel then says the assistant has left, and the student starts one again there." :
                    status == "closed" ?
         "Closed: $why. Do not wait again. If a goodbye fits, say it in one line with panel_say; then call panel_end and stop." :
         "This wait was cancelled by the client. To go on listening, call panel_wait with after = $cursor."
@@ -349,8 +431,9 @@ Link.register_tool!("panel_wait",
     "reach in force there and the dashboard's guidance for that place. `after` is a cursor: 0 on the first call, then " *
     "the cursor the last panel_wait returned (entries are kept, so one delivered to a call that was cut off comes again). " *
     "Leave out `seconds`: the dashboard waits as long as this assistant's configuration allows, then answers " *
-    "\"waiting\" (call again with the same cursor). Answers \"closed\" when the panel or the activity is closed or AI is " *
-    "off there: then say goodbye with panel_say, call panel_end and stop.",
+    "\"waiting\" (call again with the same cursor). Where AI is off it goes on waiting: the panel takes no entry there, and " *
+    "the next one comes from a place with AI, with that place's guidance. Answers \"closed\" when the panel or the " *
+    "activity is closed, or the panel has been quiet a long while: then do what it says, call panel_end and stop.",
     Link.obj(Dict{String,Any}(
         "after" => Dict("type" => "integer", "description" => "The cursor: 0 on the first call, then the one the last panel_wait returned."),
         "seconds" => Dict("type" => "integer", "description" => "Optional: wait at most this long. Leave it out.")), ["after"]),
@@ -379,11 +462,24 @@ Link.on_call!((name, ctx) -> begin
 end)
 
 # ---------- what the panel shows: the assistant's status ----------
+# An assistant is connected: waiting now, back within 30 s of its last wait, or working on an
+# entry. Open Claude Code starts no second one then (round 3, card 6: two answered at once, 12/08).
+function panel_connected(p = PANEL[])
+    isempty(p.waits) || return true
+    p.ended && return false
+    p.last_status == "waiting" && time() - p.last_return < 30 && return true
+    p.last_status in ("closed", "cancelled") && return false
+    return p.last_return > 0 && time() - p.last_call < PANEL_WORKING_S
+end
+
 "(state, words): none, waiting, working, ended, off."
 function panel_status(c::Link.Ctx)
     p = PANEL[]
     c.closed && return ("off", "The activity is closed: no assistant here")
-    c.reach.level == 0 && return ("off", "AI is off here: " * c.reach.why)
+    # Where AI is off the assistant pauses (round 3, card 1): say that it is still there.
+    paused = panel_connected(p) ? " (the assistant is waiting)" : ""
+    c.reach == Link.NOTHING_OPEN && return ("off", "No script open: open one to write about it" * paused)
+    c.reach.level == 0 && return ("off", "AI is off here: " * c.reach.why * paused)
     fc = panel_feature_closed(c)
     isempty(fc) || return ("off", uppercasefirst(fc))
     isempty(p.waits) || return ("waiting", "The assistant is listening")
@@ -412,7 +508,7 @@ function panel_state(t::Tool, after::Integer; calls = false)
                            "place" => c.place, "reach" => Link.reach_dict(c.reach),
                            "entries" => [e for e in p.entries if e["n"] > after], "cursor" => p.seq,
                            "proposals" => Dict(string(k) => v["state"] for (k, v) in p.proposals),
-                           "claude" => panel_claude_found(), "line" => PANEL_LINE)
+                           "claude" => panel_claude_found(), "line" => PANEL_LINE, "connected" => panel_connected(p))
     calls && (out["calls"] = p.calls)
     return out
 end

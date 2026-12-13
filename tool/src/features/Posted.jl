@@ -259,7 +259,7 @@ Link.register_tool!("activity_answer",
 # The AI panel's guidance at the activity after class (docs/panel.md, panel_guidance!): at reach 2
 # with its answer released, compare and explain; anywhere else, the scripts' guidance by reach.
 const POSTED_GUIDANCE =
-    "AI reach 2 (read and explain), after class: the in-class activity's answer is released, and its Answer tab sets it " *
+    "AI reach 2 (explain only), after class: the in-class activity's answer is released, and its Answer tab sets it " *
     "beside the group's script. Read the group's script with read_script and the released answer with activity_answer, " *
     "and compare them choice by choice and value by value. Explain where they differ and why: what the group's pick or " *
     "line computes, what the answer's does instead, and the concept behind it (lecture_block and find_in_lectures show " *

@@ -117,8 +117,10 @@
     if (x.date === today) return x.when === "now" ? "now" : "today";
     return x.date === addDays(today, 1) ? "tomorrow" : short(x.date);
   }
-  function todoBlock(box, sm) {
-    const { today, rows } = todoRows(sm);
+  // Rows an open assignment or the class shown carries are not repeated here (round 4, card 2).
+  function todoBlock(box, sm, skip) {
+    const { today, rows: all } = todoRows(sm), cls = new Set([...document.querySelectorAll("#sn-list .sn-i.inclass[data-date]")].map(b => b.dataset.date));
+    const rows = all.filter(x => !(x.work && skip && skip.has(x.work)) && !(x.inclass && cls.has(x.inclass)));
     const hd = el("div", "sn-tdh");
     hd.id = "todo";          // where the top bar's To do was; old steps click it, harmlessly
     hd.append(icon("list"), el("span", null, "To do"));
@@ -160,8 +162,8 @@
       rows.appendChild(b);
     }
     pop.appendChild(rows);
-    const site = siteBase();
-    if (site) { const f = el("div", "ml-foot"); f.appendChild(link("Schedule ↗", site + "schedule.html", "site-schedule")); pop.appendChild(f); }
+    const sched = scheduleUrl();
+    if (sched) { const f = el("div", "ml-foot"); f.appendChild(link("Schedule ↗", sched, "site-schedule")); pop.appendChild(f); }
     const r = anchor.getBoundingClientRect();
     place(pop, r.left, r.bottom + 4);
     // Opened at today's meeting (the one to come), in view.
@@ -171,7 +173,7 @@
   }
 
   // ---------- the section ----------
-  function section({ box, btn, head }) {
+  function section({ box, btn, head, nowHead }) {
     noteRead();
     // The meeting shown: today's when the tool starts, then the class day or lecture opened.
     const tm = todayMeeting(), td = tm && cstate.today && tm.date === cstate.today.date, ms = meetings();
@@ -179,8 +181,9 @@
     else if (view.top === "meeting" && curMeeting) sideShown = { date: curMeeting.date, lec: curMeeting.lecture ? curMeeting.lecture.id : null };
     else if (!sideShown) sideShown = { date: tm ? tm.date : null, lec: tm && tm.lecture ? tm.lecture.id : null };
     const sm = sideShown.date ? ms.find(x => x.date === sideShown.date) || null : null, onToday = !!tm && !!sm && sm.date === tm.date;
-    const th = head("today", "Meeting");
-    th.prepend(icon("cal"));
+    // The heading: the sidebar's Now (round 3, card 3), which this section opens; Meeting before.
+    const th = nowHead || head("today", "Meeting");
+    if (!nowHead) th.prepend(icon("cal"));
     if (tm && !onToday) {
       const tb = el("button", "sn-today", (td ? "Today" : "Next class") + " ›");
       tb.title = (td ? "Today's class: " : "The next class: ") + fmtDate(tm.date) + ", " + subject(tm).text;
@@ -203,6 +206,8 @@
     date.addEventListener("click", (e) => { e.stopPropagation(); meetingList(date, sm); });
     step.append(prev, date, next);
     box.appendChild(step);
+    const csl = sm && onToday ? classScreenLink(sm) : null;        // the class screen: today's meeting only (docs/meeting.md)
+    if (csl) box.appendChild(csl);
     // The subject: the lecture (it opens the lecture), else what the meeting is (its page).
     const lecId = sm ? (sm.lecture ? sm.lecture.id : null) : sideShown.lec;
     if (lecId && lecById(lecId)) {
@@ -211,14 +216,8 @@
         const b = btn("sn-top sn-subj lecture", "Lecture " + lecId + ": " + lr.short, view.top === "lecture" && curLec === lecId && !String(view.item).startsWith("s:") && view.item !== "script",
                       () => openLecture(lecId, "", "side"), "Lecture " + lecId + " as the course site posts it, its code blocks runnable here" + (read ? " (read)" : ""), read ? el("span", "s done", "✓") : null);
         b.dataset.done = read ? "1" : "";
-        // Its own scripts, then the scripts elsewhere that use its code (his test of S2d).
-        for (const sc of ((cstate.lecturescripts || {})[lecId]) || []) {
-          const rel = "lectures/" + lecId + "/" + sc;
-          btn("sn-sub2 code", sc, view.top === "lecture" && view.item === "s:" + rel, async () => { if (await openFile(rel, "side")) syncViewToFile(); }, rel + ": started from lecture " + lecId);
-        }
-        for (const s of usingLecture(lecId))
-          btn("sn-sub2 code", s.name, !$("view-tool").hidden && file && file.rel === s.rel, async () => { if (await openFile(s.rel, "side")) syncViewToFile(); },
-              s.rel + ": " + whereLong(s) + ", with code from Lecture " + lecId, el("span", "s", whereShort(s)));
+        // Its scripts are no longer listed here (round 4, card 2): My scripts lists every script, and
+        // the top bar an assignment's questions.
       } else if (sm) btn("sn-top sn-subj lecture dim", "Lecture " + lecId + ": " + lr.short, false, () => go("meeting", "overview", "side", sm),
                          "Lecture " + lecId + " is posted on the course site before its class; this opens its class day");
     } else if (sm) {
@@ -231,8 +230,10 @@
       const here = (it) => view.top === "meeting" && curMeeting && curMeeting.date === sm.date && view.item === it;
       const r = actRelease(sm);
       if (r && r.released) {
-        const after = el("span", "s" + (r.submitted ? " done" : " w"), r.submitted ? "✓" : isToday(sm) ? "today" : "");
-        const b = btn("sn-sub inclass", "In class: " + r.a.title, here("inclass"), () => go("meeting", "inclass", "side", sm), "In-class activity (" + actStatus(sm).text + ")", after);
+        const notes = classNotes(sm.date);
+        const b = btn("sn-sub inclass", "In class: " + r.a.title, here("inclass") || icaOn(sm),() => go("meeting", "inclass", "side", sm),
+                      "In-class activity (" + actStatus(sm).text + ")" + notes.map(x => "; " + x.note).join(""), r.submitted ? el("span", "s done", "✓") : null);
+        nextLine(b, [r.submitted ? "" : isToday(sm) ? "today" : "", ...notes], notes.some(x => x.fresh));
         b.dataset.date = sm.date;
         b.dataset.done = r.submitted ? "1" : "";
       }
@@ -252,12 +253,31 @@
     for (const m of ms.filter(x => tm && x.date < tm.date)) {
       const r = actRelease(m), a = r && r.a;
       if (!r || !r.released || r.submitted || (sm && m.date === sm.date)) continue;
-      const b = btn("sn-sub inclass", fmtDate(m.date) + " · In class " + mShort(m) + ": " + a.title, view.top === "meeting" && curMeeting && curMeeting.date === m.date && view.item === "inclass",
-                    () => go("meeting", "inclass", "side", m), "Still open: not submitted", el("span", "s w", "open"));
+      const notes = classNotes(m.date);
+      const b = btn("sn-sub inclass", "In class " + mShort(m) + ": " + a.title, view.top === "meeting" && curMeeting && curMeeting.date === m.date && view.item === "inclass" || icaOn(m),
+                    () => go("meeting", "inclass", "side", m), "Still open: not submitted");
+      nextLine(b, [fmtDate(m.date) + ", still open", ...notes], notes.some(x => x.fresh));
       b.dataset.date = m.date;
     }
-    todoBlock(box, sm);
+    // To do follows the open assignments (round 4, card 2): renderSide draws them, then MTG.todo.
+    lastSm = sm;
   }
+  let lastSm = null;
+  // A row's next step, on a second line in gray, and a red dot when something is new (round 4,
+  // cards 2 and 3): the row says it once instead of a tag here and a row in To do.
+  // A part is words, or a To do row ({ note, label, act }) whose note is a link that does what the
+  // row did (stepLink in assets/index.html).
+  function nextLine(b, parts, fresh) {
+    const ps = parts.filter(Boolean);
+    if (ps.length) {
+      const s = el("span", "s w");
+      ps.forEach((x, i) => { if (i) s.appendChild(document.createTextNode(" · ")); s.appendChild(typeof x === "string" ? document.createTextNode(x) : stepLink(x)); });
+      b.appendChild(s);
+    }
+    if (fresh) b.appendChild(el("span", "newtag", "new"));
+  }
+  // What To do holds for a class day's in-class activity (its answer released): its row carries it.
+  const classNotes = (date) => todoRows(null).rows.filter(x => x.inclass === date && x.note);
 
   // ---------- the Lectures list: each meeting that is no lecture, in its place ----------
   // Placed after the last lecture listed before it (by class day); "" before them all.
@@ -301,8 +321,8 @@
       if (ids.length) c2.appendChild(cl);
     } else {
       const f = el("div", "facts", "The schedule gives what it covers. ");
-      const site = siteBase();
-      if (site) f.appendChild(link("Schedule ↗", site + "schedule.html", "site-schedule"));
+      const sched = scheduleUrl();
+      if (sched) f.appendChild(link("Schedule ↗", sched, "site-schedule"));
       c2.appendChild(f);
     }
     // What to prepare: its study guide, and the work assessed since the exam before.
@@ -341,5 +361,6 @@
     c3.appendChild(ul);
   }
 
-  window.MTG = { section, placed, row, dayPage, recapNew, subject, guideFor, coming };
+  const todo = ({ box, skip }) => todoBlock(box, lastSm, skip);
+  window.MTG = { section, todo, nextLine, placed, row, dayPage, recapNew, subject, guideFor, coming };
 })();

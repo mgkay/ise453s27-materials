@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>ISE 453 course dashboard · prototype 7</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The course's logo (his note of 12/09: one mark on the notes, the course site, the dashboard
+     and his video channel), from ISE453-dev _common/images/logo/; docs/look.md. -->
+<link rel="icon" href="/assets/logo/favicon.ico">
 <link rel="stylesheet" href="/assets/codemirror.min.css">
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 <script src="/assets/codemirror.min.js"></script>
@@ -40,7 +43,7 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 html { overflow: hidden; }   /* the page itself never scrolls: its panes do (a scrollIntoView once moved the whole page) */
-body { background: var(--canvas); color: var(--ink); font: 13.5px/1.4 var(--ui); display: flex; flex-direction: column; overflow: hidden; }
+body { background: var(--canvas); color: var(--ink); font: 13px/1.4 var(--ui); display: flex; flex-direction: column; overflow: hidden; }
 button { font: inherit; cursor: pointer; color: inherit; }
 button:focus:not(:focus-visible) { outline: none; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -55,7 +58,7 @@ svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
 
 /* The frame: the course bar along the top. */
 header.dash { display: flex; align-items: stretch; height: 42px; background: var(--frame); color: var(--frame-ink); flex: none; padding-right: 8px; }
-.dbrand { display: flex; align-items: center; gap: 8px; padding: 0 16px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; background: var(--accent); color: #fff; margin-right: 4px; }
+.dbrand { display: flex; align-items: center; gap: 10px; padding: 0 14px 0 12px; font-weight: 600; white-space: nowrap; background: transparent; color: #fff; margin-right: 4px; }
 header.dash .hspacer { flex: 1; }
 
 /* The status bar along the foot: what Julia is doing, the environment, the cursor, the record. */
@@ -74,9 +77,14 @@ button.sbi:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .rec.off i { background: #6b7280; }
 
 /* Round 22: the course button names the space and lists ISE 453 and Other work. */
-button.dbrand { border: none; font: inherit; font-weight: 700; cursor: pointer; }
-button.dbrand:hover { background: var(--accent-dark); }
-.dbrand .caret { font-size: 10px; opacity: .8; }
+button.dbrand { border: none; font: inherit; font-weight: 600; cursor: pointer; }
+button.dbrand:hover { background: rgba(255, 255, 255, .07); }
+.dbrand .caret { font-size: 12px; opacity: .8; }
+/* The course's logo and name on the dark bar, as a product's mark (his note of 12/09: on a white
+   tile in the red button it looked pasted on). logo-96.png at 26 px tall, about 3.4x. */
+.dbrand .logo { height: 26px; width: auto; flex: none; }
+/* "ISE 453" on a red band, as on the shortcut's icon (his choice of 12/09); Other work is plain. */
+.dbrand .band { background: var(--accent); color: #fff; border-radius: 6px; padding: 3px 10px; line-height: 1.2; }
 
 /* Site view (round 24, card 1, as amended 12/06): a left sidebar of what the dashboard is for: today's
    class and its activity, My work, then the topics and their lectures as on the site; the schedule
@@ -99,40 +107,51 @@ body.sidefold.sideover #main { margin-left: 42px; }
 .sn-pinrow { display: flex; align-items: center; margin: -4px 0 2px; }
 .sn-pinrow button { width: 32px; height: 30px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 6px; background: none; color: var(--ink-2); font-size: 16px; }
 .sn-pinrow button:hover { background: var(--hover); color: var(--ink); }
-.sn-pinrow span { font-size: 12px; color: var(--faint); margin-left: 4px; }
-.sn-i { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; border: none; background: none; border-radius: 6px; padding: 5px 8px; color: var(--ink-2); font-size: 13px; line-height: 1.3; }
-.sn-i .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn-pinrow span { font-size: 12px; color: var(--muted); margin-left: 4px; }
+/* A row (round 4, card 3): its name, wrapping rather than cut short, and when needed a second line
+   in gray. Color only where it means something: the red bar for the place shown, a green ✓ for done
+   (before the name), a red dot for new. A row's tag (HW 1, today, next) is its second line. */
+.sn-i { display: flex; flex-wrap: wrap; align-items: center; column-gap: 7px; row-gap: 0; width: 100%; text-align: left; border: none; background: none; border-radius: 6px; padding: 5px 8px; color: var(--ink-2); font-size: 13px; line-height: 1.3; }
+.sn-i .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sn-i:hover { background: var(--hover); color: var(--ink); }
 .sn-i.on { background: var(--sel); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 .sn-i svg.i { width: 15px; height: 15px; opacity: .8; }
-.sn-top { font-weight: 600; color: var(--ink); font-size: 13.5px; }
+.sn-top { font-weight: 600; color: var(--ink); font-size: 13px; }
 .sn-sub { padding-left: 22px; }
-.sn-sub2 { padding-left: 36px; font-size: 12.5px; }
+.sn-sub2 { padding-left: 36px; font-size: 13px; }
 .sn-lec { padding-left: 18px; font-size: 13px; }
-.sn-i.code .t { font-family: var(--code); font-size: 12px; }
 .sn-i.add { color: var(--muted); }
-.sn-i .s { flex: none; font-size: 11px; color: var(--ok); font-weight: 700; }
-.sn-i .s.today { color: #fff; background: var(--accent); border-radius: 8px; padding: 0 6px; font-size: 10.5px; }
-.sn-h { display: flex; align-items: center; gap: 7px; margin: 14px 0 3px; padding: 3px 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.sn-h svg.i { width: 14px; height: 14px; }
-.sn-h.lects { border-top: 1px solid var(--line-2); padding-top: 12px; }
-.sn-h .sn-today { margin-left: auto; border: none; background: none; padding: 1px 4px; border-radius: 4px; font: inherit; font-size: 11px; letter-spacing: .04em; color: var(--accent); cursor: pointer; }
+.sn-i .s { order: 2; flex: 0 0 100%; font-size: 12px; color: var(--muted); font-weight: 400; }
+.sn-i .s.done { order: -1; flex: none; color: var(--ok); font-weight: 600; }
+.sn-i .newtag { order: 1; flex: none; width: 7px; height: 7px; padding: 0; border-radius: 50%; background: var(--accent); font-size: 0; }
+.sn-h { display: flex; align-items: center; gap: 7px; margin: 14px 0 3px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.sn-h svg.i { display: none; }
+/* A section's heading (round 3, card 3): Now, Lectures, My scripts, each folding on a click. */
+.sn-h.sec { cursor: pointer; margin: 10px 0 3px; border-radius: 6px; }
+.sn-h.sec::before { content: "▾"; font-size: 12px; width: 10px; }
+.sn-h.sec.folded::before { content: "▸"; }
+.sn-h.sec:hover { background: var(--hover); color: var(--ink-2); }
+.sn-h.sec:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sn-sec + .sn-h.sec { border-top: 1px solid var(--line-2); border-radius: 0; padding-top: 12px; }
+.sn-h.fold.has-on { color: var(--accent); }
+.sn-h .sn-today { margin-left: auto; border: none; background: none; padding: 1px 4px; border-radius: 4px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; }
 .sn-h .sn-today:hover { background: var(--hover); }
-.sn-h.fold { cursor: pointer; text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--ink); margin: 6px 0 1px; }
-.sn-h.fold::before { content: "▾"; font-size: 10px; color: var(--muted); width: 10px; }
+.sn-h.fold { cursor: pointer; text-transform: none; font-size: 13px; color: var(--ink); margin: 6px 0 1px; }
+.sn-h.fold::before { content: "▾"; font-size: 12px; color: var(--muted); width: 10px; }
 .sn-h.fold.folded::before { content: "▸"; }
 .sn-h.fold:hover { background: var(--hover); border-radius: 6px; }
-.sn-none { color: var(--muted); font-size: 12.5px; padding: 3px 10px 3px 22px; }
-.sn-i .s.w { color: var(--muted); font-weight: 600; }
-.sn-i.dim .t { color: var(--faint); }
-.sn-i.two { flex-wrap: wrap; row-gap: 0; }
-.sn-i.two .d { flex-basis: 100%; font-size: 11.5px; color: var(--muted); font-weight: 400; }
-.sn-foot { display: flex; gap: 14px; margin-top: 16px; padding: 10px 8px 0; border-top: 1px solid var(--line-2); font-size: 12.5px; }
+.sn-none { color: var(--muted); font-size: 13px; padding: 3px 10px 3px 22px; }
+
+.sn-i.dim .t { color: var(--muted); }
+.sn-i .nx { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; cursor: pointer; }
+.sn-i .nx:hover { color: var(--ink); text-decoration-color: currentColor; }
+.sn-i.two .d { order: 2; flex-basis: 100%; font-size: 12px; color: var(--muted); font-weight: 400; }
+.sn-foot { display: flex; gap: 14px; margin-top: 16px; padding: 10px 8px 0; border-top: 1px solid var(--line-2); font-size: 13px; }
 .sn-foot a { color: #0b57b5; text-decoration: none; }
 .sn-foot a:hover { text-decoration: underline; }
 
 .covers { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
-.covers .lab { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+.covers .lab { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 4px; }
 
 /* A lecture (round 1 of the site view, cards 2 and 3): the page the course site posts, in a frame
    filling the view; the tool adds Run and Copy to its code blocks inside it (FRAME_CSS). */
@@ -144,12 +163,14 @@ body.sidefold.sideover #main { margin-left: 42px; }
    lectures the work covers, another lecture, and the page's Contents. */
 #pane-lectures.lpf:not([hidden]) { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 .lp-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 8px 12px; border-bottom: 1px solid var(--line-2); background: var(--panel); }
-.lp-lab { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+.lp-lab { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
 .lp-chip { height: 24px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--line); background: var(--chrome); font-size: 12px; color: var(--ink-2); }
 .lp-chip:hover { background: var(--hover); }
 .lp-chip.on { background: var(--ink-2); border-color: var(--ink-2); color: #fff; font-weight: 600; }
 .lp-sel, .lp-toc { height: 24px; max-width: 170px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; background: #fff; }
 .lp-sel { margin-left: auto; }
+.lp-full { height: 24px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 12px; padding: 0 8px; color: var(--ink-2); white-space: nowrap; }
+.lp-full:hover { background: var(--hover); color: var(--ink); }
 #pane-lectures .empty { padding: 10px 14px; }
 #lp-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
 #lp-frame[hidden] { display: none; }
@@ -157,46 +178,46 @@ body.sidefold.sideover #main { margin-left: 42px; }
 .cm-xref { text-decoration: underline dotted #0b57b5; cursor: pointer; }
 .inserted { background: #e6f4e3; }
 #toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 10px; max-width: 720px; padding: 9px 12px 9px 16px; border-radius: 8px; background: var(--frame); color: var(--frame-ink); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); font-size: 13px; }
-#toast button { border: 1px solid #56606c; background: var(--frame-2); color: #fff; border-radius: 5px; padding: 3px 10px; font-size: 12.5px; white-space: nowrap; }
+#toast button { border: 1px solid #56606c; background: var(--frame-2); color: #fff; border-radius: 5px; padding: 3px 10px; font-size: 13px; white-space: nowrap; }
 #toast button.x { border: none; background: none; color: var(--frame-muted); padding: 2px 4px; }
 
 .tabpane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .placeholder { align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
 .phcard { max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; box-shadow: var(--shadow); }
-.phcard h2 { margin: 0 0 4px; font-size: 19px; }
-.phcard .tag { display: inline-block; font-size: 11.5px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; background: var(--accent-soft); border-radius: 10px; padding: 2px 9px; }
+.phcard h2 { margin: 0 0 4px; font-size: 15px; }
+.phcard .tag { display: inline-block; font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 10px; background: var(--accent-soft); border-radius: 10px; padding: 2px 9px; }
 .phcard p { margin: 8px 0 0; color: #3b414c; }
 
 /* Dashboard pages: a meeting, My work, the In-class list, the Schedule. */
 .page { flex: 1; min-height: 0; overflow: auto; padding: 24px 28px 40px; background: var(--bg); }
 .page .inner { max-width: 1000px; margin: 0 auto; }
-.page h1 { font-size: 24px; letter-spacing: -.01em; margin: 4px 0 6px; }
-.page h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 26px 0 8px; }
-.kicker { color: var(--muted); font-size: 13.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.tag-today { background: var(--accent); color: #fff; border-radius: 10px; font-size: 11.5px; font-weight: 700; padding: 1px 9px; }
-.sample { font-size: 12.5px; color: var(--muted); background: #fffdf5; border: 1px solid #eadfb8; border-radius: 8px; padding: 8px 12px; margin: 12px 0 4px; }
+.page h1 { font-size: 15px; margin: 4px 0 6px; }
+.page h2 { font-size: 12px; color: var(--muted); margin: 26px 0 8px; }
+.kicker { color: var(--muted); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tag-today { background: var(--accent); color: #fff; border-radius: 10px; font-size: 12px; font-weight: 600; padding: 1px 9px; }
+.sample { font-size: 13px; color: var(--muted); background: #fffdf5; border: 1px solid #eadfb8; border-radius: 8px; padding: 8px 12px; margin: 12px 0 4px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-top: 12px; box-shadow: var(--shadow); }
-.card .label { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.card .label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
 .card .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.card .big { font-size: 16px; font-weight: 600; }
-.card .facts { color: #3b414c; font-size: 13.5px; }
-.card .note { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+.card .big { font-size: 15px; font-weight: 600; }
+.card .facts { color: #3b414c; font-size: 13px; }
+.card .note { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .card button.open, .page button.act { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 18px; border-radius: 7px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; margin-left: auto; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
 .card button.open:hover, .page button.act:hover { background: var(--accent-dark); }
-.page button.plain { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; color: var(--ink-2); }
+.page button.plain { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--ink-2); }
 .page button.plain:hover { background: var(--hover); border-color: #c5ccd5; }
 .page a { color: #0b57b5; }
 .page p.lead { color: var(--ink-2); max-width: 760px; margin: 4px 0 16px; line-height: 1.55; }
 /* Other work's folder browser (round 22): folders only, Up, and Use this folder. */
 .fbrowse { padding: 0; overflow: hidden; max-width: 760px; }
 .fbhead { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line-2); }
-.fbpath { font-family: var(--code); font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.fbpath { font-family: var(--code); font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
 .fblist { list-style: none; margin: 0; padding: 4px 0; max-height: 46vh; overflow: auto; }
-.fblist li { padding: 6px 16px; cursor: pointer; font-size: 13.5px; }
+.fblist li { padding: 6px 16px; cursor: pointer; font-size: 13px; }
 .fblist li:hover { background: var(--hover); }
 .fblist li.other { color: var(--muted); cursor: default; }
 .fbfoot { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--line-2); color: var(--muted); font-size: 13px; }
-.st { font-size: 12.5px; font-weight: 600; }
+.st { font-size: 13px; font-weight: 600; }
 .st.ok { color: var(--ok); }
 .st.now { color: var(--accent); }
 .st.wait { color: var(--muted); font-weight: 400; }
@@ -205,14 +226,14 @@ ul.items li { padding: 3px 0; }
 .wlist .witem { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
 .witem .whead { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
 .witem .wname { font-weight: 600; font-size: 15px; }
-.witem .wdates { color: var(--muted); font-size: 12.5px; }
+.witem .wdates { color: var(--muted); font-size: 13px; }
 .witem .wscripts { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.witem .wscripts button.script { display: inline-flex; align-items: center; gap: 6px; font: 12.5px var(--code); height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--chrome); }
-.witem .wscripts button.script::before { content: "jl"; font: 700 9px var(--ui); color: #fff; background: #7b3fc4; border-radius: 3px; padding: 1px 3px; }
+.witem .wscripts button.script { display: inline-flex; align-items: center; gap: 6px; font: 13px var(--code); height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--chrome); }
+.witem .wscripts button.script::before { content: "jl"; font: 600 10px var(--ui); color: #fff; background: #7b3fc4; border-radius: 3px; padding: 1px 3px; }
 .witem .wscripts button.script:hover { background: var(--sel); border-color: #c5ccd5; }
-.witem .wnote { font-size: 12.5px; color: var(--muted); }
-table.list { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; box-shadow: var(--shadow); }
-table.list th { position: sticky; top: -24px; z-index: 1; text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding: 9px 10px; border-bottom: 1px solid var(--line); background: var(--chrome); white-space: nowrap; }
+.witem .wnote { font-size: 13px; color: var(--muted); }
+table.list { border-collapse: separate; border-spacing: 0; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; box-shadow: var(--shadow); }
+table.list th { position: sticky; top: -24px; z-index: 1; text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--line); background: var(--chrome); white-space: nowrap; }
 table.list th:first-child { border-top-left-radius: 10px; }
 table.list th:last-child { border-top-right-radius: 10px; }
 table.list td { padding: 7px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
@@ -224,15 +245,15 @@ table.list tr.today td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 table.list tr.topic td { border-top: 2px solid var(--rule); }
 table.list td.c { text-align: center; white-space: nowrap; }
 table.list td.n { color: var(--muted); white-space: nowrap; }
-table.list .dim { color: var(--faint); }
-.legend { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+table.list .dim { color: var(--muted); }
+.legend { font-size: 13px; color: var(--muted); margin-top: 10px; }
 
 /* The meeting dropdown */
-.mlist { width: min(660px, 94vw); max-height: 72vh; overflow: auto; padding: 6px 0; font-size: 13.5px; }
+.mlist { width: min(660px, 94vw); max-height: 72vh; overflow: auto; padding: 6px 0; font-size: 13px; }
 .mlist .mrow { display: grid; grid-template-columns: 34px 96px 1fr auto; gap: 8px; padding: 6px 14px; cursor: pointer; align-items: baseline; }
 .mlist .mrow:hover { background: var(--hover); }
 .mlist .mrow.cur { background: #fdf1f1; font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
-.mlist .mrow .n { color: var(--faint); text-align: right; }
+.mlist .mrow .n { color: var(--muted); text-align: right; }
 .mlist .mrow .d { color: var(--muted); }
 .mlist .mrow .m { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .mlist .mrow.exam .t { font-weight: 600; }
@@ -254,7 +275,22 @@ header .actions button kbd { background: rgba(255, 255, 255, .12); }
 header .actions .sepv { background: #3d4550; }
 header #runfile:not(:disabled) svg.i { color: #7fd38f; }
 header #stop:not(:disabled) { color: #ff9a9a; border-color: #7a3b3f; }
+/* The bar at a script (round 4, card 4, A): the place once, the actions plain. The file name is in
+   its question's tooltip and the window's title, the question's kind at the head of the Problem
+   pane; the keys are in the buttons' tooltips; Stop shows only while a run is going. */
+header .fname, header #c-mode { display: none; }
+header .actions button kbd { display: none; }
+header #stop:disabled { display: none; }
+header #check[hidden] { display: none; }
+.pkind { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 /* The place: its name (to its overview), then its items, the open one a filled pill. */
+.figview { position: fixed; inset: 0; z-index: 5000; background: rgba(20, 24, 30, .86); display: flex; align-items: center; justify-content: center; }
+.figview .fvbox { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 98vw; max-height: 98vh; }
+.figview img { display: block; max-width: 96vw; max-height: calc(96vh - 48px); background: #fff; border-radius: 4px; }
+.figview .fvcap { display: flex; align-items: center; gap: 8px; color: #e6eaf0; font-size: 14px; }
+.figview .fvbtn { border: 1px solid #8a94a3; background: none; color: #e6eaf0; border-radius: 5px; padding: 3px 12px; font-size: 13px; }
+.figview .fvbtn:hover:not(:disabled) { background: #33404f; }
+.figview .fvbtn:disabled { opacity: .35; }
 .place { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; padding-left: 6px; }
 .place .plab { flex: none; height: 28px; padding: 0 8px; border: none; border-radius: 5px; background: none; color: var(--frame-ink); font-weight: 600; font-size: 14px; white-space: nowrap; }
 .place .plab:hover { background: var(--frame-2); color: #fff; }
@@ -262,30 +298,34 @@ header #stop:not(:disabled) { color: #ff9a9a; border-color: #7a3b3f; }
 .place .pit:hover { background: var(--frame-2); }
 .place .pit.on { background: var(--frame-ink); color: var(--frame); font-weight: 600; }
 .place .pit.dim { color: #c3cbd5; font-weight: 400; }
-.place .pit .s { font-size: 11px; font-weight: 700; color: #8fd19e; }
+.place .pit .s { font-size: 12px; font-weight: 600; color: #8fd19e; }
 .place .pit .s.w { color: var(--frame-muted); font-weight: 600; }
 .place .pit.on .s { color: var(--ok); }
 .place .pit.on .s.w { color: var(--muted); }
-.place .pit.code { font-family: var(--code); font-size: 13.5px; }
+.place .pit.code { font-family: var(--code); font-size: 14px; }
 .place .pback { flex: none; height: 26px; padding: 0 10px; margin-right: 4px; border: 1px solid var(--frame-muted); border-radius: 13px; background: none; color: var(--frame-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .place .pback:hover { background: var(--frame-2); color: #fff; }
+.place .pnavs { flex: none; display: inline-flex; gap: 2px; margin-right: 4px; }
+.place .pnav { width: 26px; height: 26px; border: 1px solid var(--frame-muted); border-radius: 5px; background: none; color: var(--frame-ink); font-size: 15px; line-height: 1; padding: 0; }
+.place .pnav:hover:not(:disabled) { background: var(--frame-2); color: #fff; }
+.place .pnav:disabled { opacity: .35; }
 .place .pdiv { flex: none; width: 1px; height: 18px; margin: 0 7px; background: var(--frame-muted); opacity: .55; }
-.crumb { display: flex; align-items: center; flex: none; font-size: 13.5px; white-space: nowrap; margin-right: 4px; }
+.crumb { display: flex; align-items: center; flex: none; font-size: 13px; white-space: nowrap; margin-right: 4px; }
 .crumb button { background: none; border: none; height: 28px; padding: 0 6px; border-radius: 5px; color: var(--muted); }
 .crumb button:hover { background: var(--hover); color: var(--ink); }
 .crumb button.file { color: var(--ink); font-weight: 600; font-family: var(--code); font-size: 13px; }
-.crumb .sep { color: var(--faint); padding: 0 1px; }
+.crumb .sep { color: var(--muted); padding: 0 1px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; font-size: 12px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--line); background: var(--chrome); color: var(--ink-2); white-space: nowrap; flex: none; }
 .chip.bad { border-color: #e7b3b6; background: var(--bad-soft); color: var(--bad); font-weight: 600; }
 .chip.warn { border-color: #e9cf9b; background: #fff7df; color: var(--warn); font-weight: 600; }
 .chip.over { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
 button.chip { cursor: pointer; }
 button.chip:hover { background: var(--sel); border-color: #c5ccd5; }
-.status { font-size: 12.5px; white-space: nowrap; color: var(--choice); font-weight: 600; background: var(--choice-soft); border: 1px solid var(--choice-line); border-radius: 12px; padding: 2px 10px; }
+.status { font-size: 13px; white-space: nowrap; color: var(--choice); font-weight: 600; background: var(--choice-soft); border: 1px solid var(--choice-line); border-radius: 12px; padding: 2px 10px; }
 .status:empty { display: none; }
 .status.done { color: var(--ok); font-weight: 600; background: #eaf6ee; border-color: #b9dfc7; }
 .actions { display: flex; align-items: center; gap: 6px; flex: none; }
-.actions button { display: inline-flex; align-items: center; gap: 6px; height: 31px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); white-space: nowrap; font-weight: 500; }
+.actions button { display: inline-flex; align-items: center; gap: 6px; height: 31px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); white-space: nowrap; font-weight: 400; }
 .actions button svg.i { width: 15px; height: 15px; }
 .actions button:hover:not(:disabled) { background: var(--hover); border-color: #c2c9d2; color: var(--ink); }
 .actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
@@ -295,12 +335,12 @@ button.chip:hover { background: var(--sel); border-color: #c5ccd5; }
 .actions button:disabled { color: #aab1ba; background: var(--panel); cursor: default; }
 #runfile:not(:disabled) svg.i { color: var(--ok); }
 #stop:not(:disabled) { color: var(--bad); border-color: #e7b3b6; }
-.actions button kbd { font: 11px var(--ui); padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, .06); color: inherit; opacity: .85; }
+.actions button kbd { font: 12px var(--ui); padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, .06); color: inherit; opacity: .85; }
 .actions button.primary kbd { background: rgba(255, 255, 255, .2); }
 .actions .more { width: 31px; justify-content: center; padding: 0; }
 .actions .sepv { width: 1px; height: 22px; background: var(--line); margin: 0 3px; }
 
-.notice { flex: none; padding: 8px 14px; background: #fff7df; border-bottom: 1px solid #e9d49b; font-size: 13.5px; display: flex; gap: 10px; align-items: center; }
+.notice { flex: none; padding: 8px 14px; background: #fff7df; border-bottom: 1px solid #e9d49b; font-size: 13px; display: flex; gap: 10px; align-items: center; }
 .notice.good { background: #e9f6ee; border-color: #b9dfc7; }
 .notice button { padding: 3px 10px; border-radius: 5px; border: 1px solid var(--line); background: #fff; }
 .notice .x { margin-left: auto; border: none; background: none; color: var(--muted); }
@@ -334,16 +374,16 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .ptab.on { background: var(--panel); color: var(--ink); font-weight: 600; }
 .ptab.on::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); }
 .ptab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--panel); }
-.ptab .count { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--chrome-2); border-radius: 8px; padding: 0 6px; }
+.ptab .count { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--chrome-2); border-radius: 8px; padding: 0 6px; }
 .ptab .count:empty { display: none; }
 .phead .spacer { flex: 1; }
-.phmeta { display: flex; align-items: center; padding: 0 10px; font-size: 12px; color: var(--faint); }
-.phbtn { display: flex; align-items: center; gap: 5px; border: none; background: none; color: var(--muted); font-size: 12.5px; padding: 0 10px; }
+.phmeta { display: flex; align-items: center; padding: 0 10px; font-size: 12px; color: var(--muted); }
+.phbtn { display: flex; align-items: center; gap: 5px; border: none; background: none; color: var(--muted); font-size: 13px; padding: 0 10px; }
 .phbtn:hover { color: var(--ink); background: var(--hover); }
 .phbtn svg.i { width: 14px; height: 14px; }
 /* The script's tab: its kind, its name, and a dot while it has changes not yet saved. */
-.ficon { font: 700 9.5px var(--ui); color: #fff; background: #7b3fc4; border-radius: 3px; padding: 1px 4px; letter-spacing: .02em; }
-.savestate { white-space: nowrap; font-size: 12px; color: var(--faint); flex: none; }
+.ficon { font: 600 10px var(--ui); color: #fff; background: #7b3fc4; border-radius: 3px; padding: 1px 4px; }
+.savestate { white-space: nowrap; font-size: 12px; color: var(--muted); flex: none; }
 .savestate.bad { color: var(--bad); font-weight: 600; }
 /* Round 18: the script in front, named in the run bar; its band item is its tab. */
 .fname { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 600 13px var(--code); color: var(--ink); white-space: nowrap; }
@@ -353,11 +393,11 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 
 /* The script and its values */
 .sheet { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; align-items: flex-start; scrollbar-gutter: stable; }
-#editor { flex: 0 1 calc(80ch + 7ch + 22px); min-width: 30ch; font: 13.5px var(--code); }
+#editor { flex: 0 1 calc(80ch + 7ch + 22px); min-width: 30ch; font: 14px var(--code); }
 /* The values column: white, with values in ink (his note 15). It takes the width beside the code
    (iteration 8a: a fixed 210 px left a third of the pane empty while values were cut off). */
 #values { flex: 1 1 170px; min-width: 150px; position: relative; border-left: 1px solid var(--line); background: #ffffff; align-self: stretch; }
-.CodeMirror { height: auto; font-family: var(--code); font-size: 13.5px; line-height: 1.5; color: var(--ink); background: #fff; }
+.CodeMirror { height: auto; font-family: var(--code); font-size: 14px; line-height: 1.5; color: var(--ink); background: #fff; }
 .CodeMirror-scroll { overflow-x: hidden !important; }
 .CodeMirror-hscrollbar { display: none !important; }
 .CodeMirror-lines { padding: 6px 0; }
@@ -370,7 +410,7 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .cm-s-ise .cm-builtin  { color: #1660c9; }
 .cm-s-ise .cm-number   { color: #0b8a4b; }
 .cm-s-ise .cm-string   { color: #c62828; }
-.cm-s-ise .cm-comment  { color: #707a86; font-style: italic; }
+.cm-s-ise .cm-comment  { color: var(--muted); font-style: italic; }
 .cm-s-ise .cm-operator { color: #4b5563; }
 .cm-s-ise .cm-meta     { color: #00838f; font-weight: 600; }
 .cm-s-ise .cm-def      { color: #8a5300; font-weight: 600; }
@@ -380,10 +420,10 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .cm-s-ise .cm-error    { color: inherit; background: none; }
 /* A cell's title line: a rule across, the title in bold ink, and its run button. */
 .cellhead { border-top: 1px solid #c9d0d8; padding-top: 5px; }   /* padding, not margin: CodeMirror measures a line without its margin, and the values would drift */
-.cellhead .cm-comment { font-style: normal; font-weight: 700; color: var(--ink); }
+.cellhead .cm-comment { font-style: normal; font-weight: 600; color: var(--ink); }
 .cur-g { background: #eef1f5 !important; box-shadow: inset 3px 0 0 var(--accent); }
 .cur-g .CodeMirror-linenumber { color: var(--ink-2); }
-.meta-line .cm-comment { color: #a5adb7; font-style: normal; }
+.meta-line .cm-comment { color: var(--muted); font-style: normal; }
 .cellbtn { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; padding: 0 0 0 1px; margin-right: 7px; vertical-align: -4px; border-radius: 50%; border: 1px solid #b7bfc9; background: #fff; color: var(--ink-2); cursor: pointer; }
 .cellbtn svg.i { width: 9px; height: 9px; }
 .cellbtn.here { border-color: var(--accent); color: var(--accent); }
@@ -394,7 +434,7 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .errline { background: var(--bad-soft) !important; }
 .curline { background: var(--hl) !important; }
 
-.val { position: absolute; left: 0; right: 0; padding: 0 10px; font-family: var(--code); font-size: 12.5px; line-height: 20.25px;
+.val { position: absolute; left: 0; right: 0; padding: 0 10px; font-family: var(--code); font-size: 13px; line-height: 21px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); cursor: pointer; }
 .val:hover { background: var(--hover); }
 .val.bad { color: var(--bad); font-weight: 600; }
@@ -403,21 +443,21 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .val.stale:not(.cellstate)::before { content: "⟳ "; font-style: normal; color: var(--warn); }
 .val.hl { background: var(--hl); }
 .val.chip { font-family: var(--ui); color: #3b414c; }
-.val.cellstate { font-family: var(--ui); font-size: 11.5px; cursor: default; color: #4a525d; }
+.val.cellstate { font-family: var(--ui); font-size: 12px; cursor: default; color: #4a525d; }
 .val.cellstate b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--ok); }
 .val.cellstate.stale b { background: var(--warn); }
 .val.cellstate.cerr b { background: var(--bad); }
-.val.err { white-space: normal; background: var(--bad-soft); color: var(--bad); border-left: 3px solid var(--bad); padding: 4px 8px; line-height: 1.35; z-index: 2; cursor: default; font-family: var(--ui); font-size: 12.5px; }
+.val.err { white-space: normal; background: var(--bad-soft); color: var(--bad); border-left: 3px solid var(--bad); padding: 4px 8px; line-height: 1.35; z-index: 2; cursor: default; font-family: var(--ui); font-size: 13px; }
 .val.err code { font-family: var(--code); }
-.valnote { position: sticky; top: 0; padding: 12px; font-size: 12.5px; color: var(--muted); }
+.valnote { position: sticky; top: 0; padding: 12px; font-size: 13px; color: var(--muted); }
 
 /* A choice: amber, and nothing else on the page is. */
-.pointer { font-family: var(--ui); font-size: 12.5px; color: var(--choice); background: var(--choice-soft); border: 1px solid var(--choice-line); border-radius: 5px; padding: 1px 8px; cursor: pointer; white-space: nowrap; }
+.pointer { font-family: var(--ui); font-size: 13px; color: var(--choice); background: var(--choice-soft); border: 1px solid var(--choice-line); border-radius: 5px; padding: 1px 8px; cursor: pointer; white-space: nowrap; }
 .pointer:hover { background: #ffe8c7; }
-.pointer b { font-weight: 700; }
+.pointer b { font-weight: 600; }
 .pointer .state { color: var(--ink); }
-.pointer .state.todo { color: var(--choice); font-weight: 700; }
-.pickmark { font-family: var(--ui); font-size: 11px; color: #c08a4a; }
+.pointer .state.todo { color: var(--choice); font-weight: 600; }
+.pickmark { font-family: var(--ui); font-size: 12px; color: #c08a4a; }
 
 /* Pop-ups: a choice's options where it was clicked, and right-click menus. */
 .pop { position: fixed; z-index: 50; background: #fff; border: 1px solid #c7ced7; border-radius: 9px; box-shadow: 0 14px 34px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .08); }
@@ -429,17 +469,17 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .popopt .ohead b { color: var(--choice); margin-right: auto; }
 .popopt button, .bohead button { font-size: 12px; padding: 2px 10px; border-radius: 5px; border: 1px solid var(--line); background: #fff; }
 .popopt button.go, .bohead button.go { border-color: var(--choice-line); background: var(--choice-soft); color: var(--choice); font-weight: 600; }
-.popopt pre, .bopt pre, .lblock pre { margin: 0; padding: 7px 10px; font: 12.5px/1.45 var(--code); overflow-x: auto; }
+.popopt pre, .bopt pre, .lblock pre { margin: 0; padding: 7px 10px; font: 13px/1.45 var(--code); overflow-x: auto; }
 .popfoot { display: flex; justify-content: space-between; padding: 7px 4px 0; font-size: 12px; color: var(--muted); }
 .popfoot a { color: var(--muted); cursor: pointer; text-decoration: underline; }
 .menu { min-width: 240px; padding: 5px; font-size: 13px; }
 .menu .mi { display: flex; justify-content: space-between; gap: 18px; padding: 6px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
 .menu .mi:hover { background: var(--sel); }
-.menu .mi.off { color: var(--faint); cursor: default; background: none; }
-.menu .mi kbd { font: 11.5px var(--ui); color: var(--muted); }
+.menu .mi.off { color: var(--muted); cursor: default; background: none; }
+.menu .mi kbd { font: 12px var(--ui); color: var(--muted); }
 .menu .mi .sub { margin-left: auto; font-size: 12px; color: var(--muted); }
 .menu .mi.on::before { content: "✓ "; }
-.menu .mh { padding: 6px 10px 3px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.menu .mh { padding: 6px 10px 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .menu .sep { border-top: 1px solid var(--line-2); margin: 4px 2px; }
 .menu .code { font-family: var(--code); font-size: 12px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
 /* Find a command (iteration 8b): every command by name, each with its keys; one not available
@@ -450,30 +490,30 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .cmdfind .cf-list { max-height: min(60vh, 440px); overflow: auto; margin-top: 6px; }
 .cmdfind .cf-row { display: flex; align-items: baseline; gap: 10px; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
 .cmdfind .cf-row.hi { background: var(--sel); }
-.cmdfind .cf-row.off { color: var(--faint); cursor: default; }
+.cmdfind .cf-row.off { color: var(--muted); cursor: default; }
 .cmdfind .cf-row .cf-l { white-space: nowrap; }
 .cmdfind .cf-row .cf-s { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cmdfind .cf-row.off .cf-s { color: var(--faint); font-style: italic; }
-.cmdfind .cf-row kbd { margin-left: auto; font: 11.5px var(--ui); color: var(--muted); white-space: nowrap; }
+.cmdfind .cf-row.off .cf-s { color: var(--muted); font-style: italic; }
+.cmdfind .cf-row kbd { margin-left: auto; font: 12px var(--ui); color: var(--muted); white-space: nowrap; }
 .cmdfind .cf-none, .cmdfind .cf-foot { padding: 6px 10px; color: var(--muted); font-size: 12px; }
 .cmdfind .cf-foot { border-top: 1px solid var(--line-2); margin-top: 4px; }
 
 /* The side panel */
 .ppane { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px; }
-.ppane h3 { font-size: 11.5px; margin: 16px 0 7px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.ppane h3 { font-size: 12px; margin: 16px 0 7px; color: var(--muted); }
 .ppane h3:first-child { margin-top: 0; }
 .empty { color: var(--muted); font-size: 13px; }
 #pane-problem { font-size: 14px; line-height: 1.6; }
 #pane-problem > * { max-width: 780px; }
-#pane-problem h3 { text-transform: none; letter-spacing: 0; font-size: 17px; color: var(--ink); }
+#pane-problem h3 { text-transform: none; font-size: 15px; color: var(--ink); }
 #pane-problem .katex-display { margin: .6em 0; overflow-x: auto; overflow-y: hidden; }
 #pane-problem em { color: var(--muted); }
-#pane-problem code { font: 12.5px var(--code); background: var(--chrome); border-radius: 4px; padding: 1px 4px; }
+#pane-problem code { font: 13px var(--code); background: var(--chrome); border-radius: 4px; padding: 1px 4px; }
 .bchoice { border: 1px solid var(--line); border-left: 3px solid var(--choice-line); border-radius: 7px; padding: 9px 12px; margin-bottom: 10px; }
 .bchoice.focus { box-shadow: 0 0 0 2px var(--choice-line); }
 .bprompt { font-weight: 600; }
 .bmeta { font-size: 12px; color: var(--muted); margin: 2px 0 4px; }
-.bmeta .todo { color: var(--choice); font-weight: 700; }
+.bmeta .todo { color: var(--choice); font-weight: 600; }
 .bopt { border: 1px solid var(--line-2); border-radius: 6px; margin-top: 6px; overflow: hidden; }
 .bopt.picked { border-color: var(--choice-line); }
 .bohead { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--line-2); background: var(--chrome); }
@@ -484,11 +524,11 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 .lblock .lbar { display: flex; justify-content: flex-end; padding: 4px 8px; border-top: 1px solid var(--line-2); background: var(--chrome); }
 .lblock .lbar button { font-size: 12px; padding: 2px 10px; border-radius: 5px; border: 1px solid var(--line); background: #fff; }
 /* Variables, as in Spyder's variable explorer or MATLAB's workspace. */
-#vars { width: 100%; border-collapse: collapse; font-family: var(--code); font-size: 12.5px; }
+#vars { width: 100%; border-collapse: collapse; font-family: var(--code); font-size: 13px; }
 #vars td { padding: 4px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; cursor: pointer; }
 #vars tr:hover td { background: var(--hover); }
 #vars td.n { font-weight: 600; white-space: nowrap; }
-#vars td.n small { display: block; font-weight: 400; color: var(--faint); font-family: var(--ui); font-size: 11px; }
+#vars td.n small { display: block; font-weight: 400; color: var(--muted); font-family: var(--ui); font-size: 12px; }
 #vars td.v { color: #24292f; word-break: break-all; }
 #vars tr.ans td.n { color: var(--muted); }
 #vars tr.bad td.v { color: var(--bad); font-weight: 600; }
@@ -497,7 +537,7 @@ button.ptab:hover { color: var(--ink); background: var(--hover); }
 #vars tr.sel td { background: var(--sel); }
 .gridview { margin-top: 12px; }
 .gridview h4 { margin: 0 0 4px; font-size: 13px; }
-table.grid, table.prt { border-collapse: collapse; font: 12.5px var(--code); }
+table.grid, table.prt { border-collapse: collapse; font: 13px var(--code); }
 table.grid th, table.grid td, table.prt th, table.prt td { border: 1px solid #e1e5ea; padding: 3px 9px; text-align: right; white-space: nowrap; }
 table.grid th, table.prt thead th { background: var(--chrome); color: var(--muted); font-weight: 600; }
 table.prt tbody tr:nth-child(even) td { background: #fafbfc; }
@@ -511,44 +551,44 @@ table.prt caption { text-align: left; font: 600 13px var(--ui); padding-bottom: 
 .fnav button { background: none; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; color: var(--muted); }
 .fnav button:hover { background: var(--hover); color: var(--ink); }
 .fnav button.here { color: var(--ink); font-weight: 600; }
-.fnav .sep { color: var(--faint); }
+.fnav .sep { color: var(--muted); }
 .fnav .tools { margin-left: auto; display: flex; gap: 4px; }
 .fnav .tools button { border-color: var(--line); background: #fff; font-size: 12px; padding: 2px 9px; }
 #files { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line-2); border-radius: 7px; overflow: hidden; }
-#files li { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-bottom: 1px solid var(--line-2); cursor: pointer; font-family: var(--code); font-size: 12.5px; }
+#files li { display: flex; align-items: center; gap: 9px; padding: 5px 8px; border-bottom: 1px solid var(--line-2); cursor: pointer; font-family: var(--code); font-size: 13px; }
 #files li:last-child { border-bottom: none; }
 #files li:hover { background: var(--hover); }
-#files li.current { background: var(--sel); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
-#files li.other { color: var(--faint); cursor: default; }
-#files li .ico { flex: none; width: 28px; text-align: center; font: 700 9.5px var(--ui); border-radius: 3px; padding: 1px 0; color: #fff; background: #8a929d; }
+#files li.current { background: var(--sel); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+#files li.other { color: var(--muted); cursor: default; }
+#files li .ico { flex: none; width: 28px; text-align: center; font: 600 10px var(--ui); border-radius: 3px; padding: 1px 0; color: #fff; background: #8a929d; }
 #files li .ico.folder { background: #c98a1b; }
 #files li .ico.jl { background: #7b3fc4; }
 #files li .ico.text { background: #1660c9; }
 #files li .ico.other { background: #c3c8cf; }
 #files li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#files li .sz { color: var(--faint); font: 11px var(--ui); }
+#files li .sz { color: var(--muted); font: 12px var(--ui); }
 .fview { margin-top: 12px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 .fview .fvhead { display: flex; justify-content: space-between; padding: 5px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--chrome); }
-.fview .fvbody { padding: 8px 12px; max-height: 50vh; overflow: auto; font-size: 13.5px; }
+.fview .fvbody { padding: 8px 12px; max-height: 50vh; overflow: auto; font-size: 13px; }
 .fview pre.fvbody { margin: 0; font: 12px/1.45 var(--code); white-space: pre-wrap; }
-.fview .fvbody h3 { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--ink); }
+.fview .fvbody h3 { text-transform: none; font-size: 15px; color: var(--ink); }
 
 /* Steps: the Problem panel shows the step in hand. */
 .stepbox { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; background: #fcfcfd; box-shadow: var(--shadow); }
 .stepnav { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-.stepnav .sn { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); flex: 1; }
-.stepbox .stitle { font-weight: 700; font-size: 15.5px; margin: 2px 0 2px; }
+.stepnav .sn { font-size: 12px; font-weight: 600; color: var(--accent); flex: 1; }
+.stepbox .stitle { font-weight: 600; font-size: 15px; margin: 2px 0 2px; }
 .stepnav button { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 1px 10px; }
 .stepnav button:hover:not(:disabled) { background: var(--hover); }
-.stepnav button:disabled { color: var(--faint); cursor: default; }
-.steplist { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; padding: 0; list-style: none; display: flex; gap: 5px; flex-wrap: wrap; }
+.stepnav button:disabled { color: var(--muted); cursor: default; }
+.steplist { font-size: 13px; color: var(--muted); margin: 0 0 10px; padding: 0; list-style: none; display: flex; gap: 5px; flex-wrap: wrap; }
 .steplist li { cursor: pointer; padding: 2px 9px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .steplist li:hover { background: var(--hover); }
 .steplist li.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
-.problem-intro-head { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 8px 0; }
+.problem-intro-head { font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0; }
 
 /* Small forms in pop-ups: a new script; a group's claim at Submit. */
-.form { width: min(430px, 92vw); padding: 14px 16px; font-size: 13.5px; }
+.form { width: min(430px, 92vw); padding: 14px 16px; font-size: 13px; }
 .form h4 { margin: 0 0 6px; font-size: 15px; }
 .form p { margin: 4px 0 8px; color: #3b414c; font-size: 13px; }
 .form label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
@@ -558,14 +598,14 @@ table.prt caption { text-align: left; font: 600 13px var(--ui); padding-bottom: 
 .form .btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
 .form .btns button { height: 30px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
 .form .btns button.go { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-.form .err { color: var(--bad); font-size: 12.5px; margin-top: 6px; }
+.form .err { color: var(--bad); font-size: 13px; margin-top: 6px; }
 
 /* The console: the REPL's own look, its prompt in Julia's green. */
-#log { flex: 1; overflow: auto; padding: 7px 12px; font-family: var(--code); font-size: 12.5px; background: #fff; }
+#log { flex: 1; overflow: auto; padding: 7px 12px; font-family: var(--code); font-size: 13px; background: #fff; }
 .entry { margin: 0 0 5px; white-space: pre-wrap; word-break: break-word; }
 /* An input entry, as the REPL shows it: the prompt, then each further line under the first. */
 .entry.in { position: relative; padding-left: 7ch; }
-.entry.in::before { content: "julia> "; color: var(--julia); font-weight: 700; position: absolute; left: 0; top: 0; }
+.entry.in::before { content: "julia> "; color: var(--julia); font-weight: 600; position: absolute; left: 0; top: 0; }
 .entry.in.help { padding-left: 7ch; }
 .entry.in.help::before { content: "help?> "; color: #9a6700; }
 .entry.help { color: #24292f; }
@@ -585,9 +625,9 @@ body.noconsole #conpane, body.noconsole #split-h { display: none; }
 .entry .waitnote { color: var(--muted); font-family: var(--ui); font-weight: 400; }
 .entry .waitnote::before { content: "  · "; }
 .prompt { display: flex; align-items: flex-start; gap: 7px; min-height: 32px; padding: 7px 12px 5px; border-top: 1px solid var(--line-2); background: #fbfcfd; flex: none; box-sizing: border-box; }
-.prompt span { color: var(--julia); font-weight: 700; font-family: var(--code); font-size: 13px; line-height: 19px; white-space: pre; }
+.prompt span { color: var(--julia); font-weight: 600; font-family: var(--code); font-size: 14px; line-height: 19px; white-space: pre; }
 .prompt.help span { color: #9a6700; }
-#cin { flex: 1; border: none; outline: none; font: 13px/19px var(--code); background: transparent; resize: none; padding: 0; margin: 0; height: 19px; max-height: 152px; overflow-y: auto; }
+#cin { flex: 1; border: none; outline: none; font: 14px/19px var(--code); background: transparent; resize: none; padding: 0; margin: 0; height: 19px; max-height: 152px; overflow-y: auto; }
 
 /* Iteration 7: the dashboard pages' right column (round 15, card 10): To do and a month calendar
    (recent scripts went in round 18); the student can hide it, and the choice is remembered. */
@@ -600,38 +640,38 @@ body.noconsole #conpane, body.noconsole #split-h { display: none; }
 .rightcol .rhead button:hover, .showcol:hover { background: var(--hover); color: var(--ink); }
 .showcol { writing-mode: vertical-rl; padding: 10px 3px; position: sticky; top: 0; }
 .rcard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 13px; }
-.rcard .label { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.rcard .label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 .rcard .label .sp { flex: 1; }
 .rcard .label button { border: none; background: none; color: var(--muted); padding: 0 4px; font-size: 13px; }
-.tdg { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 8px 0 2px; }
+.tdg { font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 2px; }
 .tdg.over { color: var(--bad); }
 .tdi { display: flex; justify-content: space-between; gap: 8px; padding: 3px 4px; border-radius: 5px; cursor: pointer; }
 .tdi:hover { background: var(--hover); }
 .tdi .w { color: var(--muted); white-space: nowrap; font-size: 12px; }
-.tdi .newtag { font-size: 10px; color: #fff; background: var(--accent); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
-.tdnone { color: var(--faint); font-size: 12.5px; }
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11.5px; }
-.cal .h { color: var(--muted); font-size: 10.5px; font-weight: 600; }
+.tdi .newtag { font-size: 12px; color: #fff; background: var(--accent); border-radius: 6px; padding: 0 5px; margin-left: 4px; }
+.tdnone { color: var(--muted); font-size: 13px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; }
+.cal .h { color: var(--muted); font-size: 12px; font-weight: 600; }
 .cal .d { padding: 4px 0 6px; border-radius: 4px; position: relative; color: #9aa2ad; }
 .cal .d.m { color: var(--ink); background: #edf0f4; font-weight: 600; cursor: pointer; }
 .cal .d.m:hover { background: var(--sel); }
 .cal .d.today { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cal .d.cur { box-shadow: inset 0 -2px 0 var(--ink-2); }
 .cal .d.due::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--warn); }
-.cal .d.exam { background: #fde7e7; color: var(--accent); font-weight: 700; }
+.cal .d.exam { background: #fde7e7; color: var(--accent); font-weight: 600; }
 .cal .d.out { visibility: hidden; }
-.calleg { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.calleg { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .rs { display: flex; justify-content: space-between; gap: 8px; padding: 3px 4px; border-radius: 5px; cursor: pointer; }
 .rs:hover { background: var(--hover); }
 .rs .nm { font: 12px var(--code); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rs .w { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.rs .w { color: var(--muted); font-size: 12px; white-space: nowrap; }
 /* Settings (his note after S2): every way the dashboard can run, each with what it does. */
 .gearb { align-self: center; flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; margin-left: 6px; border: none; border-radius: 14px; background: var(--frame-2); color: #fff; }
 .gearb:hover { background: #3a414c; }
 .setpop { width: 400px; max-height: 80vh; overflow: auto; padding: 8px 10px 10px; font-size: 13px; }
-.setpop .sp-intro { margin: 2px 4px 6px; color: var(--muted); font-size: 12.5px; }
+.setpop .sp-intro { margin: 2px 4px 6px; color: var(--muted); font-size: 13px; }
 .setpop .sg { border-top: 1px solid var(--line-2); padding: 7px 0 4px; }
-.setpop .sgh { padding: 0 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.setpop .sgh { padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .setpop .sgn { padding: 1px 4px 2px; font-size: 12px; color: var(--muted); }
 .setpop .so { display: grid; grid-template-columns: 16px 1fr; column-gap: 8px; width: 100%; text-align: left; padding: 5px 6px; margin-top: 2px; border: none; border-radius: 6px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .setpop .so:hover:not(:disabled) { background: var(--hover); }
@@ -648,26 +688,26 @@ body.noconsole #conpane, body.noconsole #split-h { display: none; }
 .mlist .mfilter input { width: 100%; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; font: 13px var(--ui); }
 .mlist .mrow .a { display: block; font-size: 12px; color: var(--muted); }
 .mlist .mfoot, .wlistpop .mfoot { border-top: 1px solid var(--line-2); margin-top: 4px; padding: 8px 14px 4px; display: flex; justify-content: space-between; color: var(--accent); font-weight: 600; cursor: pointer; }
-.mlist .mfoot span:last-child, .wlistpop .mfoot span:last-child { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.mlist .mfoot span:last-child, .wlistpop .mfoot span:last-child { color: var(--muted); font-weight: 400; font-size: 13px; }
 .mlist .mfoot:hover, .wlistpop .mfoot:hover { background: var(--hover); }
-.wlistpop { width: min(520px, 94vw); max-height: 70vh; overflow: auto; padding: 6px 0; font-size: 13.5px; }
-.wnone { padding: 4px 14px 6px; font-size: 12.5px; color: var(--muted); }
-.mlist .wg, .wlistpop .wg { padding: 8px 14px 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.wlistpop { width: min(520px, 94vw); max-height: 70vh; overflow: auto; padding: 6px 0; font-size: 13px; }
+.wnone { padding: 4px 14px 6px; font-size: 13px; color: var(--muted); }
+.mlist .wg, .wlistpop .wg { padding: 8px 14px 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .wlistpop .wrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 6px 14px; cursor: pointer; }
 .wlistpop .wrow:hover { background: var(--hover); }
 .wlistpop .wrow.cur { background: #fdf1f1; box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
-.wlistpop .wrow .s { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.wlistpop .wrow .s { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
 /* A work item's second bar and overview: its questions, each marked by kind (W5, W7). */
-.kindb { font-size: 10.5px; font-weight: 700; border-radius: 8px; padding: 0 6px; border: 1px solid var(--line); color: var(--muted); background: var(--chrome); white-space: nowrap; }
+.kindb { font-size: 12px; font-weight: 600; border-radius: 8px; padding: 0 6px; border: 1px solid var(--line); color: var(--muted); background: var(--chrome); white-space: nowrap; }
 .kindb.agent { border-color: #e7b3b6; color: var(--accent); background: var(--accent-soft); }
 .kindb.hand { border-color: #e9cf9b; color: var(--warn); background: #fff7df; }
 .qlist { display: grid; gap: 10px; }
 .qitem { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; }
-.qitem .qt { font-weight: 600; font-size: 14.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.qitem .qd { color: var(--muted); font-size: 12.5px; grid-column: 1; }
+.qitem .qt { font-weight: 600; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.qitem .qd { color: var(--muted); font-size: 13px; grid-column: 1; }
 .qitem button { grid-row: 1 / span 2; grid-column: 2; }
-.rk { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 700; font-size: 11px; padding: 0 6px; border-radius: 8px; }
+.rk { display: inline-block; min-width: 1.6em; text-align: center; font-weight: 600; font-size: 12px; padding: 0 6px; border-radius: 8px; }
 .rk0 { background: var(--chrome); color: var(--muted); border: 1px solid var(--line); }
 .rk2 { background: #e8f4ec; color: var(--ok); }
 .rk3 { background: #fff3dc; color: var(--warn); }
@@ -683,14 +723,14 @@ body.noconsole #conpane, body.noconsole #split-h { display: none; }
 .photos { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
 .photos .thumb { width: 150px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fbf8ef; cursor: zoom-in; }
 .photos .thumb img { width: 100%; display: block; }
-.photos .thumb span { display: block; font-size: 11px; color: var(--muted); padding: 2px 6px; }
+.photos .thumb span { display: block; font-size: 12px; color: var(--muted); padding: 2px 6px; }
 .photos .pdf { padding: 10px; font-size: 12px; }
 .bigphoto { max-width: min(900px, 92vw); max-height: 86vh; padding: 6px; }
 .bigphoto img { max-width: 100%; max-height: calc(86vh - 12px); display: block; }
-table.match { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
-table.match th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+table.match { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+table.match th { text-align: left; font-size: 12px; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
 table.match td { padding: 4px 6px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
-table.match input[type=text] { width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; font: 12.5px var(--code); }
+table.match input[type=text] { width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; font: 13px var(--code); }
 table.match select { width: 100%; padding: 3px 4px; border: 1px solid var(--line); border-radius: 5px; font: 12px var(--code); background: #fff; }
 table.match td.lab { width: 58px; }
 table.match td.hv { width: 96px; }
@@ -698,15 +738,15 @@ table.match td.ln { width: auto; max-width: 0; }
 table.match td.mst { width: 130px; font-weight: 600; white-space: nowrap; }
 table.match td.mst.ok { color: var(--ok); }
 table.match td.mst.bad { color: var(--bad); }
-table.match td.mst.wait { color: var(--faint); font-weight: 400; }
+table.match td.mst.wait { color: var(--muted); font-weight: 400; }
 table.match tr.bad td { background: var(--bad-soft); }
-table.match button.rm { border: none; background: none; color: var(--faint); }
-.handnote { font-size: 12.5px; color: var(--muted); margin: 6px 0; }
+table.match button.rm { border: none; background: none; color: var(--muted); }
+.handnote { font-size: 13px; color: var(--muted); margin: 6px 0; }
 .handbtns { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
-.handbtns button, .paperbtn { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-size: 12.5px; }
+.handbtns button, .paperbtn { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-size: 13px; }
 .handbtns button:hover, .paperbtn:hover { background: var(--hover); }
 .answerbox { border: 1px solid #b9dfc7; border-left: 4px solid var(--ok); border-radius: 8px; padding: 8px 12px; margin-top: 12px; background: #f7fcf9; }
-.answerbox .cmp { font-size: 12.5px; margin-top: 6px; }
+.answerbox .cmp { font-size: 13px; margin-top: 6px; }
 .answerbox .cmp .ok { color: var(--ok); font-weight: 600; }
 .answerbox .cmp .bad { color: var(--bad); font-weight: 600; }
 .stagebar { border: 1px solid #e7b3b6; border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; background: #fffafa; font-size: 13px; }
@@ -779,7 +819,7 @@ aside.side { container-type: inline-size; }
        (round 24, card 1): the top bar keeps only the course button; where the student is lives in
        the sidebar, as on the course site, and To do with it, in the Meeting section (his note of
        12/07: in the top right corner it was easy to overlook). -->
-  <button class="dbrand" id="space" title="ISE 453, or Other work: your own Julia in a folder outside the course"><span id="space-text">ISE 453</span><span class="caret">▾</span></button>
+  <button class="dbrand" id="space" title="ISE 453, or Other work: your own Julia in a folder outside the course"><img class="logo" id="space-logo" src="/assets/logo/logo-96.png" width="28" height="26" alt=""><span id="space-text" class="band">ISE 453</span><span class="caret">▾</span></button>
   <!-- Round 1 of the site view (card 6, B): the place chosen in the sidebar and what the dashboard
        offers for it, then, while a script is open, its commands (the toolbar row that was under
        this bar). -->
@@ -799,6 +839,7 @@ aside.side { container-type: inline-size; }
       <button id="runcell" class="primary" title="Run the cell the cursor is in (Alt+Enter; Alt+Shift+Enter runs it and moves to the next). Mod+Enter runs the line or block, as in VS Code."><svg class="i"><use href="#i-play"/></svg><span id="runcell-text">Run cell</span><kbd>Alt+Enter</kbd></button>
       <button id="runfile" title="Run the whole file from a fresh start (F5)"><svg class="i"><use href="#i-runall"/></svg><span class="lbl">Run file</span><kbd>F5</kbd></button>
       <button id="stop" title="Stop a run that is taking too long" disabled><svg class="i"><use href="#i-stop"/></svg><span class="lbl">Stop</span></button>
+      <button id="check" class="wcheck" hidden><svg class="i"><use href="#i-check"/></svg><span class="lbl">Check</span></button>
       <span class="sepv"></span>
       <button id="submit" title="Run the whole file and send it with its results"><svg class="i"><use href="#i-submit"/></svg><span id="submit-text">Submit</span></button>
       <button id="more" class="more" title="Errors, plain view, keys"><svg class="i"><use href="#i-more"/></svg></button>
@@ -810,9 +851,9 @@ aside.side { container-type: inline-size; }
 <nav id="side" aria-label="The course">
   <div id="sn-strip">
     <button id="sn-open" title="Show the sidebar, and keep it shown">☰</button>
-    <button data-focus="today" title="The meeting: today's class, or the one open, its items, and To do"><svg class="i"><use href="#i-cal"/></svg></button>
-    <button data-focus="work" title="Assignments"><svg class="i"><use href="#i-work"/></svg></button>
+    <button data-focus="now" title="Now: the class, its items, To do and the open assignments"><svg class="i"><use href="#i-cal"/></svg></button>
     <button data-focus="lectures" title="Lectures"><svg class="i"><use href="#i-book"/></svg></button>
+    <button data-focus="mine" title="My scripts"><svg class="i"><use href="#i-code"/></svg></button>
   </div>
   <div id="sn-full"><div id="sn-list"></div></div>
 </nav>
@@ -1181,7 +1222,7 @@ async function switchTab(t, how) {
   unstash(t);
   ctx = computeCtx();
   $("notice").hidden = true; holdPoll = false;
-  document.title = (file.title || file.name) + " · ISE 453";
+  document.title = fileTitle(file) + " · ISE 453";
   rebuild(); drawProblem(); renderValues(); renderVars(); renderOutputs();
   updatePos(); updateCtx(); renderHand(); renderTabs(); saveTabs(); noteRecent(t.rel);
   if (!$("pane-lectures").hidden) renderLecturesPanel();
@@ -1701,8 +1742,10 @@ T453.registerCommand({ id: "help.keys", label: "Keyboard and mouse", where: ["mo
 T453.registerCommand({ id: "record.toggle", label: () => recording ? "Pause the record of use" : "Resume the record of use", where: ["more", "anywhere"], group: "record",
   act: () => setRecording(!recording) });
 T453.registerCommand({ id: "settings.open", label: "Settings…", where: ["more", "anywhere"], group: "record", act: (i) => settingsMenu(i.how) });
-T453.registerCommand({ id: "lecture.back", label: () => lecBack.length ? "↩ Back to " + lecBack[lecBack.length - 1].lec : "↩ Back, after a link in a lecture",
-  keys: ["Alt+←"], bind: false, where: ["anywhere"], when: () => lecBack.length > 0 || "No link in a lecture has been followed", act: () => lecReturn("finder") });
+T453.registerCommand({ id: "place.back", label: () => lecBack.length ? "↩ Back to " + lecBack[lecBack.length - 1].lec : "Back to the place before",
+  keys: ["Alt+←"], bind: false, where: ["anywhere"], when: () => lecBack.length > 0 || hist.i > 0 || "No place before this one yet", act: () => histStep(-1, "finder") });
+T453.registerCommand({ id: "place.forward", label: "Forward to the place after",
+  keys: ["Alt+→"], bind: false, where: ["anywhere"], when: () => hist.i < hist.list.length - 1 || "No place after this one", act: () => histStep(1, "finder") });
 T453.registerCommand({ id: "commands.find", label: "Find a command…", keys: ["Mod+Shift+P"], global: "always", menu: false, where: ["anywhere"],
   when: (i) => i.place !== "finder", act: (i) => findCommands(i.how) });
 // A lecture page's code block (info: L, b, where "page" or "panel", out, runBtn).
@@ -1780,9 +1823,21 @@ function renderProblem(md) {
   }
   drawProblem();
 }
+// The question's kind, at the head of the Problem pane (round 4, card 4: no longer in the top bar).
+function syncPKind() {
+  const pane = $("pane-problem"), c = ctx;
+  if (!pane) return;
+  const K = { foundation: "foundation question", "by-hand": "by hand, script first", agent: "agent question", guide: "study guide" };
+  const t = c && c.witem && c.qdef ? workLabel(c.witem.id) + ", " + c.qdef.short + " · " + (K[c.kind] || c.kind) : "";
+  let k = pane.querySelector(":scope > .pkind");
+  if (!t) { if (k) k.remove(); return; }
+  if (!k) { k = el("div", "pkind"); pane.prepend(k); }
+  k.textContent = t;
+}
 function drawProblem() {
   const pane = $("pane-problem");
   pane.innerHTML = "";
+  syncPKind();
   if (ctx && ctx.kind === "agent") { drawAgent(pane); return; }
   if (!pIntro.trim() && !pSteps.length) { pane.appendChild(el("p", "empty", "This script names no problem text.")); return; }
   if (pSteps.length) {
@@ -2055,11 +2110,12 @@ function renderOutputs() {
     const plot = o.kind === "plot";
     item.appendChild(el("div", "ohdr", "Line " + (lineOf(o.handle) + 1) + " · " + (plot ? "figure " : "table ") + o.size + (o.stale ? " · out of date" : "")));
     const body = el("div");
-    if (plot) body.appendChild(figureImg(o));
+    if (plot) { const im = figureImg(o); im.title = "Click to see it large"; im.style.cursor = "zoom-in"; body.appendChild(im); }
     else body.innerHTML = DOMPurify.sanitize(o.html);
     item.appendChild(body);
     const goto = () => { const ln = lineOf(o.handle); if (ln >= 0) scrollToLine(ln); };
-    item.addEventListener("click", goto);
+    const figs = outputs.filter(x => x.kind === "plot");
+    item.addEventListener("click", () => plot ? openFigure(figs, figs.indexOf(o)) : goto());
     item.addEventListener("contextmenu", (e) => { e.preventDefault(); menu(plot ? [
       { label: "Go to its line", act: goto },
       { label: "Open it full size in a new window", act: () => { const w = window.open(); if (w) { const img = w.document.createElement("img"); img.src = figureImg(o).src; w.document.body.appendChild(img); } } }] : [
@@ -2074,6 +2130,44 @@ function figureImg(o) {
   img.src = "data:image/png;base64," + o.png;
   img.alt = "A figure, " + o.size + " pixels";
   return img;
+}
+// A figure seen large, inside the dashboard (his ruling of 12/12, card 1): a click on a figure in the
+// Output panel or the console. The picture is fitted to the window and never shown larger than its
+// own size; the arrows step through the run's figures, Esc or a click outside closes it. The right
+// click still offers its line and a new window.
+let figView = null;
+function openFigure(list, k) {
+  closeFigure();
+  const o = list[k], n = list.length;
+  const ov = el("div", "figview"), box = el("div", "fvbox"), img = figureImg(o);
+  ov.id = "figview";
+  const cap = el("div", "fvcap");
+  const ln = o.handle !== undefined ? lineOf(o.handle) : -1;
+  cap.appendChild(el("span", "fvtxt", (ln >= 0 ? "Line " + (ln + 1) + " · " : "") + "figure " + (k + 1) + " of " + n + " · " + o.size));
+  const btn = (label, title, fn, dis) => { const b = el("button", "fvbtn", label); b.title = title; b.disabled = !!dis; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); return b; };
+  cap.append(btn("◀", "The previous figure", () => openFigure(list, k - 1), k === 0), btn("▶", "The next figure", () => openFigure(list, k + 1), k === n - 1));
+  if (ln >= 0) cap.appendChild(btn("Go to its line", "Close this and show the line that drew it", () => { closeFigure(); scrollToLine(ln); }));
+  cap.appendChild(btn("Close", "Esc", closeFigure));
+  box.append(img, cap);
+  ov.appendChild(box);
+  ov.addEventListener("click", (e) => { if (e.target === ov) closeFigure(); });
+  document.body.appendChild(ov);
+  const key = (e) => {
+    if (e.key === "Escape") closeFigure();
+    else if (e.key === "ArrowLeft" && k > 0) openFigure(list, k - 1);
+    else if (e.key === "ArrowRight" && k < n - 1) openFigure(list, k + 1);
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  };
+  document.addEventListener("keydown", key, true);
+  figView = { ov, key };
+  track("click", { what: "figure-large", n: k + 1 });
+}
+function closeFigure() {
+  if (!figView) return;
+  document.removeEventListener("keydown", figView.key, true);
+  figView.ov.remove();
+  figView = null;
 }
 function focusOutput(i) {
   for (const x of document.querySelectorAll(".outitem.focus")) x.classList.remove("focus");
@@ -2336,21 +2430,33 @@ async function submit(claim) {
   if (running || !canSubmit()) return;
   if (ctx.kind === "agent") return submitStage();
   if (ctx.kind === "guide") return submitAttempt();
+  // A workbench activity is submitted stage by stage, from its workbench (assets/features/workbench.js).
+  const wba = wbActOf(file.rel);
+  if (wba) { toast("This activity is submitted stage by stage, from its workbench."); return go("meeting", "inclass", "submit", wba.m); }
   if (ctx.kind === "by-hand") {
     const h = handParts();
     if (!(h.script && h.photo && h.match)) { showPanel("hand", "submit"); notice("Submit waits for all three parts: " + h.missing.join("; ") + "."); return; }
   }
   if (ctx.act && ctx.group > 1 && claim === undefined) { claimPop(); return; }
+  // The two closing questions (the course log, src/features/CourseLog.jl): a homework question and an
+  // out-of-class activity ask them; an in-class activity asks nothing (asked aloud in class).
+  const wd = ctx.witem ? workDef(ctx.witem.id) : null;
+  let closing;
+  if ((wd && wd.questions) || (!ctx.witem && ctx.act && ctx.mode !== "in-class")) {
+    closing = await T453.closing({ anchor: $("submit") });
+    if (!closing) return;
+  }
   busy(true, "Submitting…");
   const gen = cm.changeGeneration();
   try {
-    const r = await api("/api/submit", claim === undefined ? { rel: file.rel, text: cm.getValue() } : { rel: file.rel, text: cm.getValue(), claim });
+    const extra = { closing, started: T453.isoLocal(file.opened) };
+    const r = await api("/api/submit", claim === undefined ? Object.assign({ rel: file.rel, text: cm.getValue() }, extra) : Object.assign({ rel: file.rel, text: cm.getValue(), claim }, extra));
     cleanGen = gen; updateDirty();
     applyResult(Object.assign({}, r.data, { fresh: true }), 0, cm.lineCount() - 1, "Submitted, after running the file");
     const members = r.data.members || [], refused = r.data.refused || [];
     track("submit", { file: r.data.file, error: r.data.error ? r.data.error.simple : null, group: claim === undefined ? null : members.length + 1, refused: refused.length });
     const who = claim === undefined ? "" : " for the group (you" + (members.length ? ", " + members.join(", ") : "") + ")";
-    const bad = refused.length ? " Left out, as not GitHub accounts: " + refused.map(x => "“" + x + "”").join(", ") + "." : "";
+    const bad = (refused.length ? " Left out, as not GitHub accounts: " + refused.map(x => "“" + x + "”").join(", ") + "." : "") + (r.data.results_note ? " " + r.data.results_note : "");
     // Submit with push (assets/features/work.js, T453.sent): what GitHub made of it, in plain words.
     const sent = r.data.git && T453.sent ? T453.call(T453.sent, r.data.git) : null;
     notice("Submitted" + who + " at " + now() + ", saved as " + r.data.file + "." + bad + (sent ? " " + sent.text : " In the course a submission goes to GitHub, where the class view gathers it."), [], !refused.length && (!sent || sent.ok));
@@ -2388,7 +2494,7 @@ async function evalConsole(code, fromScript) {
     else if (r.data.value != null) made.push(logEntry("answer", r.data.value));
     for (const o of (r.data.outputs || [])) {
       const e = logEntry(o.kind === "plot" ? "answer plot" : "answer", "");
-      if (o.kind === "plot") { const img = figureImg(o); img.title = "A figure, " + o.size + ". Right-click for more."; e.appendChild(img); }
+      if (o.kind === "plot") { const img = figureImg(o); img.title = "A figure, " + o.size + ". Click to see it large."; img.style.cursor = "zoom-in"; img.addEventListener("click", () => openFigure([o], 0)); e.appendChild(img); }
       else e.innerHTML = DOMPurify.sanitize(o.html);
       made.push(e);
     }
@@ -2698,7 +2804,7 @@ function settingsMenu(how) {
   opt(g, "Labels always", "Every button keeps its label and key; when they do not fit, the bar takes a second row.", barMode === "labels", () => setBarMode("labels", "settings"));
   opt(g, "Icons only", "The run commands show icons only, leaving the most room for the place's items; each names itself when pointed at.", barMode === "icons", () => setBarMode("icons", "settings"));
   g = group("Sidebar", "Kept as left; ☰ at its top does the same.");
-  opt(g, "Shown", "Today, Assignments and the lectures stay beside the page.", !sideFolded, () => setSideFold(false, "settings"));
+  opt(g, "Shown", "Now, Lectures and My scripts stay beside the page.", !sideFolded, () => setSideFold(false, "settings"));
   opt(g, "Hidden to a strip", "A narrow strip; its buttons open the sidebar over the page for one pick, and ☰ shows it again.", sideFolded, () => setSideFold(true, "settings"));
   g = group("Console", kb("Under a script; Ctrl+` shows or hides it."));
   const con = !document.body.classList.contains("noconsole");
@@ -2771,7 +2877,7 @@ function loadText(text) {
 function applyFile(d) {
   file = d;
   ctx = computeCtx();
-  document.title = (d.title || d.name) + " · ISE 453";
+  document.title = fileTitle(d) + " · ISE 453";
   defaultLevel = LEVELS.includes(d.errors) ? d.errors : "simple";
   level = defaultLevel;
   renderProblem(d.problem);
@@ -2811,7 +2917,7 @@ async function openFile(rel, how) {
   if (r.status !== 200) { if (how !== "restore") notice("Could not open " + rel + "."); return false; }
   if (saveTimer) saveNow();
   stash(activeTab);
-  const t = { rel: r.data.rel, doc: CodeMirror.Doc("", "julia"), used: Date.now() };
+  const t = { rel: r.data.rel, doc: CodeMirror.Doc("", "julia"), used: Date.now(), opened: Date.now() };
   tabs.push(t);
   cm.swapDoc(t.doc);
   activeTab = t;
@@ -3042,8 +3148,19 @@ function actOf(m) {
   const a = m && m.activity;
   if (!a) return null;
   const st = a.path ? cstate.activities[a.path] : null;
-  return Object.assign({}, a, { file: st ? st.file : "", submitted: st ? st.submitted : [], written: !!(st && st.file) });
+  // The server resolves mode, group, ai and minutes: course.json's value, else the script's header's.
+  const facts = {};
+  if (st) for (const k of ["mode", "group", "ai", "minutes"]) if (st[k] !== undefined) facts[k] = st[k];
+  return Object.assign({}, a, facts, { file: st ? st.file : "", submitted: st ? st.submitted : [], written: !!(st && st.file), available: !!(st && st.available),
+                               workbench: st ? st.workbench || 0 : 0, key: st ? st.key || "" : "" });
 }
+// The in-class activity at this script, when its course copy has a workbench (#! workbench:).
+function wbActOf(rel) {
+  for (const m of meetings()) { const a = actOf(m); if (a && a.written && a.workbench && a.file === rel) return { m, a }; }
+  return null;
+}
+// The activity's workbench is the place now (its item is "ica:<key>"): In class reads as current.
+const icaOn = (m) => view.top === "workbench" && String(view.item).startsWith("ica:") && !!curMeeting && !!m && curMeeting.date === m.date;
 function stampText(s) {
   const m = s.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)(\d\d)/);
   if (!m) return s;
@@ -3060,7 +3177,7 @@ function actRelease(m) {
   const a = actOf(m);
   if (!a) return null;
   const today = cstate && cstate.today ? cstate.today.date : "", on = (m.activity && m.activity.release) || m.date;
-  const released = a.written && today >= on;
+  const released = (a.written || a.available) && today >= on;
   return { a, on, released, submitted: released && a.submitted.length > 0, coming: !released && m.date > today, gap: !released && m.date <= today };
 }
 function actStatus(m) {
@@ -3144,8 +3261,18 @@ async function go(top, item, how, m, wid, lec) {
   if (wid) curWork = wid;
   if (lec) curLec = lec;
   item = item || (top === "meeting" || top === "work" || top === "other" ? "overview" : "");
-  const a = top === "meeting" && item === "inclass" ? actOf(curMeeting) : null;
+  let a = top === "meeting" && item === "inclass" ? actOf(curMeeting) : null;
+  // Course mode, first open: the released activity's starting files are copied into work/ (never over a file there).
+  if (a && !a.written && a.available) {
+    const r = await api("/api/activity/start", { path: a.path });
+    if (!r.data || !r.data.ok) { toast((r.data && r.data.reason) || "The activity is not released yet: its script is not in the course folder."); return; }
+    await loadCourse();
+    a = actOf(curMeeting);
+  }
   if (a && a.written && !(await openFile(a.file, "meeting"))) return;
+  // A workbench activity leads to its workbench (the script is opened first, so its tab and strip
+  // exist); how "script" shows the script itself (the workbench's Open the script).
+  if (a && a.written && a.workbench && how !== "script") return go("workbench", "ica:" + a.key, how, curMeeting);
   view = { top, item, wid: curWork, lec: curLec };
   if (top === "other" && item.startsWith("s:")) store.set("ise453-other-rel", item.slice(2));
   if (top === "meeting") {
@@ -3171,14 +3298,17 @@ async function go(top, item, how, m, wid, lec) {
   renderSide();
   renderPlace();
   paintSpace();
+  histVisit();             // a place among the places visited (round 3, card 4)
   if (how) track("nav", { top, item, meeting: curMeeting ? curMeeting.date : null, work: top === "work" ? curWork : null, lecture: top === "lecture" ? curLec : null, how });
 }
 // The browser tab names the page open, as the site's pages do: a class day, its review or recap,
 // an assignment, Other work, or the script in the editor. The lecture view names itself.
+// A script's name first, then its title (round 4, card 4: the top bar no longer names the file).
+const fileTitle = (f) => f.name + (f.title && f.title !== f.name ? " · " + f.title : "");
 function titlePage() {
   if (!$("view-lecture").hidden) return;
   const m = curMeeting, part = { review: "Review", recap: "Recap", inclass: "In class" }[view.item];
-  const t = !$("view-tool").hidden ? file && (file.title || file.name)
+  const t = !$("view-tool").hidden ? file && fileTitle(file)
           : view.top === "meeting" ? (m ? fmtDate(m.date) + " · " + mTitle(m) + (part ? " · " + part : "") : "Class day")
           : view.top === "work" ? workLabel(curWork)
           : view.top === "other" ? (cstate && cstate.other ? cstate.other.name : "Other work")
@@ -3229,7 +3359,8 @@ function placeBar(box) {
   };
   return {
     box,
-    name(text, fn, title) { const b = el("button", "plab", text + " ›"); b.title = title; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); box.appendChild(b); return b; },
+    // The place's name opens its page and the recent places (round 3, card 4); › opened the page before.
+    name(text, fn, title, sub) { const b = el("button", "plab", text + " ▾"); b.title = title + "; and the places visited lately"; b.addEventListener("click", (e) => { e.stopPropagation(); histMenu(b, text, fn, sub || "its page"); }); box.appendChild(b); return b; },
     item(text, on, fn, title, after, cls) {
       const b = el("button", null, text);
       b.addEventListener("click", (e) => { e.stopPropagation(); fn(e); });
@@ -3255,13 +3386,15 @@ function renderPlace() {
   const box = $("place");
   if (!box || !cstate) return;
   box.innerHTML = "";
+  if ($("check")) $("check").hidden = true;     // work.js shows it at a homework question's script
   const p = placeNow(), bar = placeBar(box);
+  histNav(box);           // ‹ ›: back and forward through the places (round 3, card 4)
   if (p.kind === "other") bar.name(p.o ? p.o.name : "Other work", () => go("other", p.o ? "overview" : "pick", "bar"), p.o ? p.o.root : "A folder outside the course");
   else if (p.kind === "unfiled") bar.name("Other scripts", () => go("work", "overview", "bar", null, UNFILED), "Scripts in the course folder that belong to no class or assignment");
   else if (p.kind === "work") {
     if (!p.it) return;
     bar.name(p.it.label, () => go("work", "overview", "bar", null, p.it.id), p.it.label + (p.it.scope ? " (" + p.it.scope + ")" : "") + ": its page");
-  } else if (p.m) bar.name(fmtDate(p.m.date) + " · " + mShort(p.m), () => go("meeting", "overview", "bar", p.m), "Its class day: " + fmtDate(p.m.date, true) + ", " + mTitle(p.m));
+  } else if (p.m) bar.name(fmtDate(p.m.date) + " · " + mShort(p.m), () => go("meeting", "overview", "bar", p.m), "Its class day: " + fmtDate(p.m.date, true) + ", " + mTitle(p.m), "its class day");
   else if (p.lec) bar.name("Lecture " + p.lec, () => openLecture(p.lec, "", "bar"), "Lecture " + p.lec + ", which has no class day of its own");
   else return;
   for (const pr of T453.place) if (pr.places.includes(p.kind)) T453.call(pr.render, p, bar);
@@ -3288,8 +3421,9 @@ const placeParts = (p) => p.def ? (p.def.questions || p.def.problems || []) : []
   { id: "questions", order: 10, places: ["work"], render(p, bar) {
       for (const q of placeParts(p)) {
         const st = qState(p.it.id, q);
-        const after = st.submitted || st.answer ? el("span", "s", "✓") : st.started ? null : el("span", "s w", "start");
-        bar.item(q.short, view.item === q.id && !$("view-tool").hidden, () => openQuestion(p.it.id, q.id), q.short + ". " + q.title + " (" + st.text + ")", after);
+        // Not started: a lighter pill instead of the word start (round 4, card 4).
+        const after = st.submitted || st.answer ? el("span", "s", "✓") : null;
+        bar.item(q.short, view.item === q.id && !$("view-tool").hidden, () => openQuestion(p.it.id, q.id), q.short + ". " + q.title + " (" + st.text + ") · " + qScript(p.it.id, q.id), after, st.started ? "" : "dim");
       }
     } },
   // Its other scripts (all of them, for an item without questions) and New blank script, in one
@@ -3311,7 +3445,7 @@ const placeParts = (p) => p.def ? (p.def.questions || p.def.problems || []) : []
   { id: "inclass", order: 30, places: ["class"], render(p, bar) {
       const m = p.m, r = m && actRelease(m);
       if (!r || !r.released) return;
-      bar.item("In class", view.top === "meeting" && curMeeting === m && view.item === "inclass", () => go("meeting", "inclass", "bar", m),
+      bar.item("In class", (view.top === "meeting" && curMeeting === m && view.item === "inclass") || icaOn(m), () => go("meeting", "inclass", "bar", m),
                "In-class activity: " + r.a.title + " (" + actStatus(m).text + ")", r.submitted ? el("span", "s", "✓") : null);
     } },
   { id: "review", order: 40, places: ["class"], render(p, bar) {
@@ -3333,7 +3467,8 @@ const placeParts = (p) => p.def ? (p.def.questions || p.def.problems || []) : []
     } },
   { id: "video", order: 70, places: ["class"], render(p, bar) {
       const m = p.m;
-      if (m && m.lecture && m.lecture.video && m.lecture.more) bar.link("Video ↗", m.lecture.more, "video", "Lecture " + m.lecture.id + "'s video, on the course site");
+      const v = m && videoUrl(m.lecture);
+      if (v) bar.link("Video ↗", v, "video", "Lecture " + m.lecture.id + "'s overview video");
     } },
   // Card 1, A: after a divider, one Scripts ▾: the lecture's code as one script (the student's copy
   // of its student script), the scripts started from the lecture, and New blank script, kept with
@@ -3368,6 +3503,8 @@ function freeName(taken, stem) { let i = 1; while (taken.includes(stem + i + ".j
 function paintSpace() {
   const o = view.top === "other";
   $("space-text").textContent = o ? "Other work" : "ISE 453";
+  $("space-logo").hidden = o;
+  $("space-text").classList.toggle("band", !o);
   $("submit").hidden = o;
   for (const pn of ["problem", "lectures"]) document.querySelector('#ptabs [data-p="' + pn + '"]').hidden = o;
   if (o) {
@@ -3426,8 +3563,14 @@ function coveredLectures() {
 }
 
 // ---------- the sidebar ----------
-const sideFold = (() => { try { return JSON.parse(store.get("ise453-side-fold", "{}")); } catch (e) { return {}; } })();
-function setFold(key, folded) { sideFold[key] = folded; store.set("ise453-side-fold", JSON.stringify(sideFold)); renderSide(); }
+// What the student folded or opened, kept between sessions: the sections (now, lectures, mine), the
+// topics ("t:" and the topic's name) and Earlier assignments. A key not set takes its default:
+// My scripts and Earlier assignments folded, every topic folded but the one in progress (round 3,
+// card 3). A new key from S4 on: the four sections before it folded only the topics.
+const SIDE_FOLD_KEY = "ise453-side-folds", SEC_FOLDED = { now: false, lectures: false, mine: true, earlier: true };
+const sideFold = (() => { try { return JSON.parse(store.get(SIDE_FOLD_KEY, "{}")) || {}; } catch (e) { return {}; } })();
+const secFolded = (key) => key in sideFold ? !!sideFold[key] : !!SEC_FOLDED[key];
+function setFold(key, folded, quiet) { sideFold[key] = folded; store.set(SIDE_FOLD_KEY, JSON.stringify(sideFold)); if (!quiet) renderSide(); }
 // Shown or folded, as the student last set it; kept across starts (round 1, card 1).
 let sideFolded = store.get("ise453-side-folded", "") === "1";
 function setSideFold(folded, how) {
@@ -3443,6 +3586,7 @@ function setSideOver(on, focus) {
   if (on && !sideFolded) on = false;      // shown already: nothing to open over the page
   document.body.classList.toggle("sideover", !!on);
   if (on) {
+    if (focus && secFolded(focus)) setFold(focus, false, true);     // the strip's pick opens its section
     renderSide();
     const f = focus && document.querySelector('#sn-list [data-sec="' + focus + '"]'), sc = $("sn-full");
     if (f) sc.scrollTop += f.getBoundingClientRect().top - sc.getBoundingClientRect().top - 6;
@@ -3458,11 +3602,26 @@ let sideAllMine = false;
 const myScripts = () => (cstate && cstate.myscripts) || [];
 const usingLecture = (id) => myScripts().filter(s => s.uses.includes(id) && !(s.home === "lecture" && s.id === id));
 const activityOf = (rel) => meetings().find(m => { const a = actOf(m); return a && a.file === rel; });
+// A row's next step on its second line (round 4, card 2), a link that does what its To do row did:
+// the answer opened, the posted solutions, the client's reply.
+function stepLink(x) {
+  const a = el("span", "nx", x.note);
+  a.setAttribute("role", "link");
+  a.title = x.label + ": " + x.when;
+  a.addEventListener("click", (e) => { e.stopPropagation(); closePop(); setSideOver(false); track("click", { what: "todo", label: x.label }); x.act(); });
+  return a;
+}
+// A script's second line in My scripts (round 4, card 3): HW 1, Q1; Lecture 1.3; in class, Aug 25.
 function whereShort(s) {
-  if (s.home === "lecture") return s.id || "lecture";
-  if (s.home === "work") { const it = workItems().get(s.id); return it ? it.label : s.id; }
+  if (s.home === "lecture") return s.id ? "Lecture " + s.id : "a lecture";
+  if (s.home === "work") {
+    const it = workItems().get(s.id), def = workDef(s.id);
+    const q = def && (def.questions || def.problems || []).find(q => qScript(s.id, q.id) === s.name);
+    return (it ? it.label : s.id) + (q && q.short ? ", " + q.short : "");
+  }
   if (s.home === "personal") return "Personal";
-  return activityOf(s.rel) ? "In class" : "";
+  const m = activityOf(s.rel);
+  return m ? "in class, " + fmtDate(m.date).replace(/^\w+, /, "") : "";
 }
 function whereLong(s) {
   if (s.home === "lecture") return s.rel.split("/").length === 2 ? "the script of Lecture " + s.id : "started from Lecture " + s.id;
@@ -3488,22 +3647,46 @@ function renderSide() {
   const box = $("sn-list");
   if (!box || !cstate) return;
   box.innerHTML = "";
+  // Rows go into the section being drawn (round 3, card 3): its body, hidden while it is folded.
+  let into = box;
   const btn = (cls, label, on, fn, title, after) => {
     const b = el("button", "sn-i " + cls + (on ? " on" : ""));
     b.appendChild(el("span", "t", label));
     if (after) b.appendChild(after);
     b.title = title || label;
     b.addEventListener("click", (e) => { e.stopPropagation(); fn(e); });
-    box.appendChild(b);
+    into.appendChild(b);
     return b;
   };
-  const head = (key, label, foldable) => {
-    const h = el("div", "sn-h" + (foldable ? " fold" : "") + (foldable && sideFold[key] ? " folded" : ""));
+  // A heading within a section (a topic, Earlier assignments): foldable, `folded` as decided.
+  const head = (key, label, foldable, folded, what = "its lectures") => {
+    const h = el("div", "sn-h" + (foldable ? " fold" : "") + (foldable && folded ? " folded" : ""));
     h.dataset.sec = key;
     h.appendChild(el("span", null, label));
-    if (foldable) { h.title = sideFold[key] ? "Show its lectures" : "Hide its lectures"; h.addEventListener("click", (e) => { e.stopPropagation(); setFold(key, !sideFold[key]); }); }
-    box.appendChild(h);
+    if (foldable) { h.title = (folded ? "Show " : "Hide ") + what; h.addEventListener("click", (e) => { e.stopPropagation(); setFold(key, !folded); }); }
+    into.appendChild(h);
     return h;
+  };
+  // A section: its heading folds or opens it on a click (Enter or Space too), kept between sessions.
+  const section = (key, label, ico, what) => {
+    const folded = secFolded(key);
+    const h = el("div", "sn-h sec" + (folded ? " folded" : ""));
+    h.dataset.sec = key;
+    h.append(icon(ico), el("span", "sn-hl", label));
+    h.title = (folded ? "Show " : "Fold ") + what;
+    h.tabIndex = 0;
+    h.setAttribute("role", "button");
+    h.setAttribute("aria-expanded", folded ? "false" : "true");
+    const flip = (e) => { e.stopPropagation(); setFold(key, !folded); track("side-section", { key, folded: !folded }); };
+    h.addEventListener("click", flip);
+    h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
+    box.appendChild(h);
+    const body = el("div", "sn-sec");
+    body.dataset.body = key;
+    body.hidden = folded;
+    box.appendChild(body);
+    into = body;
+    return { h, body };
   };
   // ☰ at the top: fold the sidebar to its strip (shown over the page, it keeps it shown instead).
   const pr = el("div", "sn-pinrow"), pb = el("button", null, "☰");
@@ -3524,45 +3707,76 @@ function renderSide() {
     if (o) btn("sn-sub add", "+ New script", false, (e) => newScriptPop({ dir: OTHERW, name: "script" + ((o.scripts || []).length + 1) + ".jl", heading: "A new script in " + o.name, fixed: true }, e.currentTarget));
     return;
   }
-  // Meeting (his note of 12/07; Lecture before, Today before that): the class meeting shown, a
-  // stepper over every meeting, lecture or not, its subject, its items, and To do, moved here from
-  // the top bar. assets/features/meeting.js draws it (MTG.section).
-  if (window.MTG) T453.call(MTG.section, { box, btn, head });
-  // Assignments (round 1, card 7; My work before): what is open now (assigned, not yet due),
-  // started or not, then what was started before, each with its due date and progress; each item
-  // to its questions (its scripts, for an item without questions).
-  const h = head("work", "Assignments");
-  h.prepend(icon("work"));
+  // Three sections, each folding (round 3, card 3, his ruling of 12/08; four, all open, before):
+  // Now, Lectures, My scripts. A question is reached from the top bar, which lists an assignment's
+  // questions, or from To do; the sidebar no longer lists them.
+  //
+  // Now: the class meeting shown (the stepper over every meeting, lecture or not, its subject, its
+  // items, and To do; assets/features/meeting.js draws it, MTG.section), then the open assignments.
+  const now = section("now", "Now", "cal", "the class, its items, To do and the open assignments");
+  if (window.MTG) T453.call(MTG.section, { box: into, btn, head, nowHead: now.h });
+  // The assignments open now (assigned, not yet due), started or not, each with its due date and
+  // progress; one opens its page, and the top bar then lists its questions. Those started before
+  // and no longer open fold under Earlier assignments.
   const items = workItems(), today = cstate.today ? cstate.today.date : "";
   const isStarted = (id) => (cstate.work[id] || []).length > 0;
   const open = [...items.values()].filter(it => it.assigned && it.assigned.date <= today && dueOf(it) >= today);
   const before = Object.keys(cstate.work || {}).filter(id => isStarted(id) && !open.some(o => o.id === id)).map(id => items.get(id) || { id, label: id });
-  const list = [...open.sort((a, b) => dueOf(a).localeCompare(dueOf(b))), ...before.sort((a, b) => dueOf(a).localeCompare(dueOf(b)))];
-  if (!list.length && !unfiledTabs().length) box.appendChild(el("div", "sn-none", "Nothing open or started. To do lists what is due."));
-  for (const it of list) {
+  // One row an assignment (round 4, card 2): its next step under it, then its due date and progress;
+  // To do's rows for it (due, assessed in class, a stage released) are in its title and leave To do.
+  const tdAll = todoItems().groups.flatMap(([, l]) => l);
+  const workRow = (it, shown) => {
     const def = workDef(it.id), here = view.top === "work" && curWork === it.id;
     const due = it.due ? fmtDate(it.due.date) : "";
     const parts = def ? (def.questions || def.problems || []) : [];
     const nst = parts.filter(q => qState(it.id, q).started).length;
     const prog = parts.length ? (nst ? nst + " of " + parts.length + " started" : "not started") : (isStarted(it.id) ? (cstate.work[it.id] || []).length + " scripts" : "not started");
-    const b = btn("sn-sub two", it.label, here && view.item === "overview", () => go("work", "overview", "side", null, it.id),
-        it.label + (it.scope ? " (" + it.scope + ")" : "") + ": its page" + (due ? ", due " + due : "") + "; " + prog);
-    b.appendChild(el("span", "d", [due ? "due " + due : "", prog].filter(Boolean).join(" · ")));
-    for (const q of parts) {
-      const st = qState(it.id, q);
-      if (!st.started) continue;
-      const af = el("span", "s", st.submitted || st.answer ? "✓" : "");
-      btn("sn-sub2", q.short + " · " + q.title, here && view.item === q.id, () => openQuestion(it.id, q.id), q.short + ". " + q.title + " (" + st.text + ")", af);
+    const td = shown ? tdAll.filter(x => x.work === it.id) : [], next = td.filter(x => x.note).sort((a, b) => (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0));
+    const b = btn("sn-sub two work", it.label, here, () => go("work", "overview", "side", null, it.id),
+        it.label + (it.scope ? " (" + it.scope + ")" : "") + ": its page, its questions in the top bar" + (due ? "; due " + due : "") + "; " + prog + td.map(x => "; " + x.label + ": " + x.when).join(""));
+    const d = el("span", "d");
+    [...next, due ? "due " + due : "", prog].filter(Boolean).forEach((x, i) => { if (i) d.appendChild(document.createTextNode(" · ")); d.appendChild(typeof x === "string" ? document.createTextNode(x) : stepLink(x)); });
+    b.appendChild(d);
+    if (next.some(x => x.fresh)) b.appendChild(el("span", "newtag", "new"));
+    b.dataset.work = it.id;
+  };
+  for (const it of open.sort((a, b) => dueOf(a).localeCompare(dueOf(b)))) workRow(it, true);
+  if (window.MTG && MTG.todo) T453.call(MTG.todo, { box: into, skip: new Set(open.map(o => o.id)) });
+  if (before.length) {
+    const fe = secFolded("earlier");
+    head("earlier", "Earlier assignments", true, fe, "the assignments started before");
+    if (!fe) for (const it of before.sort((a, b) => dueOf(a).localeCompare(dueOf(b)))) workRow(it);
+  }
+  // Lectures: the topics and their lectures, as on the site; released lectures only (card 4).
+  // Every topic folded but the one in progress (today's or the next class's, else the last with a
+  // lecture posted) and the one of the lecture shown, until the student folds or opens one. A
+  // meeting that is no lecture (an exam, a study guide's day, a review) is a thin dated row in its
+  // place in the sequence, after the last lecture listed before it (his note of 12/07).
+  section("lectures", "Lectures", "book", "the lectures, by topic");
+  const tm = todayMeeting(), todayL = tm && tm.lecture ? tm.lecture.id : "";
+  const shownT = lectures.topics.map(tp => [tp, tp.lectures.map(lecById).filter(l => l && l.released)]).filter(([, ls]) => ls.length);
+  const inProgress = (shownT.find(([, ls]) => ls.some(l => l.id === todayL)) || shownT[shownT.length - 1] || [null])[0];
+  const others = (window.MTG && T453.call(MTG.placed, shownT.flatMap(([, ls]) => ls))) || new Map();
+  const otherRows = (key) => { for (const x of others.get(key) || []) T453.call(MTG.row, btn, x); };
+  otherRows("");
+  for (const [tp, ls] of shownT) {
+    const key = "t:" + tp.name, shownHere = view.top === "lecture" && ls.some(l => l.id === curLec);
+    const folded = key in sideFold ? !!sideFold[key] : !(tp === inProgress || shownHere);
+    const th = head(key, tp.name, true, folded);
+    if (folded) { if (shownHere) th.classList.add("has-on"); continue; }
+    for (const l of ls) {
+      const after = l.id === todayL ? el("span", "s today", cstate.today && tm.date === cstate.today.date ? "class today" : "next class, " + fmtDate(tm.date).split(",")[0]) : null;
+      btn("sn-lec", l.id + ": " + l.short, view.top === "lecture" && curLec === l.id, () => openLecture(l.id, "", "side"),
+          "Lecture " + l.id + ": " + l.short + (l.code ? "" : " (no code)") + (l.date ? ", read before " + fmtDate(l.date) : ""), after);
+      otherRows(l.id);
     }
-    if (!parts.length) for (const sc of cstate.work[it.id] || [])
-      btn("sn-sub2 code", sc, here && view.item === "s:" + sc, async () => { if (await openFile(itemPath(it.id, sc), "side")) syncViewToFile(); }).dataset.rel = itemPath(it.id, sc);
   }
   // My scripts (his test of S2d; the scripts of "Other scripts" are among them): every script of
-  // the student's, most recently changed first, each with where it belongs; the first few, then all.
+  // the student's, most recently changed first, each with where it belongs; the first few, then
+  // all. Folded until opened.
   const mine = myScripts();
   if (mine.length) {
-    const mh = head("mine", "My scripts");
-    mh.prepend(icon("code"));
+    section("mine", "My scripts", "code", "every script, most recently changed first");
     const shown = sideAllMine ? mine : mine.slice(0, MINE_FIRST);
     for (const s of shown)
       btn("sn-sub code mine", s.name, !$("view-tool").hidden && file && file.rel === s.rel, async () => { if (await openFile(s.rel, "side")) syncViewToFile(); },
@@ -3574,41 +3788,58 @@ function renderSide() {
       mb.classList.add("dim");
     }
   }
-  // The topics and their lectures, as on the site; released lectures only (card 4). A meeting that
-  // is no lecture (an exam, a study guide's day, a review) is a thin dated row in its place in the
-  // sequence, after the last lecture listed before it (his note of 12/07); a click opens it.
-  const lh = el("div", "sn-h lects");
-  lh.dataset.sec = "lectures";
-  lh.append(icon("book"), el("span", null, "Lectures"));
-  box.appendChild(lh);
-  const tm = todayMeeting(), todayL = tm && tm.lecture ? tm.lecture.id : "";
-  const shownT = lectures.topics.map(tp => [tp, tp.lectures.map(lecById).filter(l => l && l.released)]).filter(([, ls]) => ls.length);
-  const others = (window.MTG && T453.call(MTG.placed, shownT.flatMap(([, ls]) => ls))) || new Map();
-  const otherRows = (key) => { for (const x of others.get(key) || []) T453.call(MTG.row, btn, x); };
-  otherRows("");
-  for (const [tp, ls] of shownT) {
-    head("t:" + tp.name, tp.name, true);
-    if (sideFold["t:" + tp.name]) continue;
-    for (const l of ls) {
-      const after = l.id === todayL ? el("span", "s today", cstate.today && tm.date === cstate.today.date ? "today" : "next") : null;
-      btn("sn-lec", l.id + ": " + l.short, view.top === "lecture" && curLec === l.id, () => openLecture(l.id, "", "side"),
-          "Lecture " + l.id + ": " + l.short + (l.code ? "" : " (no code)") + (l.date ? ", read before " + fmtDate(l.date) : ""), after);
-      otherRows(l.id);
-    }
-  }
+  into = box;
   // The schedule and the rest of the site stay on the site (his note, 12/06).
   const site = siteBase();
   if (site) {
     const f = el("div", "sn-foot");
-    f.append(link("Schedule ↗", site + "schedule.html", "site-schedule"), link("Course site ↗", site, "site"));
+    f.append(link("Schedule ↗", scheduleUrl(), "site-schedule"), link("Course site ↗", site, "site"));
     box.appendChild(f);
   }
 }
-// The course site's address, from a lecture's link on it.
+// The course's addresses. course.json's fields of 12/08 (agreed with SitePCV): top level "site",
+// "schedule" and "notes"; a lecture's "video" and a meeting's "recap", each an address or null.
+// The form before, still read so either works: the site from a lecture's "more" (its card on the
+// site's home page), "video" and "recap" true or false beside it.
+function isUrl(s) { return typeof s === "string" && /^https:\/\/\S+$/.test(s); }
+function slashed(s) { return s.replace(/#.*$/, "").replace(/\/?$/, "/"); }
 function siteBase() {
+  if (isUrl(course && course.site)) return slashed(course.site);
   const m = meetings().find(x => x.lecture && x.lecture.more);
   return m ? m.lecture.more.replace(/#.*$/, "") : "";
 }
+function scheduleUrl() {
+  if (isUrl(course && course.schedule)) return course.schedule;
+  const s = siteBase();
+  return s ? s + "schedule.html" : "";
+}
+// The class screen: course.json's class_screen.url, a standing Zoom meeting, opt-in and open only
+// when the instructor starts it. Offered on today's meeting alone, when it has an in-class activity
+// or is the in-class review for an exam or the final; never when anything is assessed that day
+// (an `assessed` entry), on an exam day, or on the final. "" when no link applies.
+function classScreenFor(m) {
+  const cs = course && course.class_screen, today = cstate && cstate.today ? cstate.today.date : "";
+  if (!m || !cs || !isUrl(cs.url) || m.date !== today || !isToday(m)) return "";
+  const ev = String(m.event || "");
+  if ((m.assessed || []).length || m.kind === "exam" || /^(in-class\s+)?exam\b|^final exam/i.test(ev)) return "";
+  const a = m.activity, hasActivity = !!a && !!(a.id || a.title), review = m.kind === "review" || /^review for/i.test(ev);
+  return hasActivity || review ? cs.url : "";
+}
+function classScreenLink(m) {
+  const url = classScreenFor(m);
+  if (!url) return null;
+  const a = link("Join the class screen ↗", url, "class-screen");
+  a.classList.add("classscreen");
+  a.title = "The class's Zoom meeting. It is open only when the instructor starts it.";
+  const d = el("div", "classscreen-row");
+  d.style.margin = "6px 0";
+  d.appendChild(a);
+  return d;
+}
+// The notes edition, where the lecture pages live (the course site itself before course.json said).
+function notesBase() { return isUrl(course && course.notes) ? slashed(course.notes) : siteBase(); }
+function videoUrl(L) { return !L ? "" : isUrl(L.video) ? L.video : (L.video === true && isUrl(L.more)) ? L.more : ""; }
+function recapUrl(m) { return !m ? "" : isUrl(m.recap) ? m.recap : (m.recap === true && m.lecture && isUrl(m.lecture.more)) ? m.lecture.more : ""; }
 
 // ---------- a lecture: the posted page itself, its code runnable (round 1 of the site view, cards 2 to 5) ----------
 // One version of each lecture (his review of S1): the page the course site posts, served from the
@@ -3673,7 +3904,7 @@ function scrollFrame(fr, a) {
 }
 // What the tool adds to the page, styled within it.
 const FRAME_CSS = `
-.t453-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; font: 12.5px/1.2 system-ui, "Segoe UI", sans-serif; }
+.t453-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; font: 13px/1.2 system-ui, "Segoe UI", sans-serif; }
 .t453-bar button { height: 27px; padding: 0 12px; border-radius: 5px; border: 1px solid #c9d0d8; background: #fff; color: #39414b; cursor: pointer; font: inherit; white-space: nowrap; }
 .t453-bar button:hover { background: #eef1f4; color: #1d2228; }
 .t453-bar button.go { background: #389826; border-color: #389826; color: #fff; font-weight: 600; }
@@ -3684,10 +3915,10 @@ const FRAME_CSS = `
 .t453-bar .t453-note { color: #1a7f37; font-weight: 600; text-decoration: none; cursor: pointer; }
 .t453-bar .t453-note:hover { text-decoration: underline; }
 .t453-has .code-copy-button { display: none !important; }
-.t453-out { margin: 8px 0 16px; border: 1px solid #b9dfc7; border-left: 3px solid #389826; border-radius: 6px; background: #f6fbf7; font: 12.5px/1.45 system-ui, "Segoe UI", sans-serif; color: #1d2228; }
+.t453-out { margin: 8px 0 16px; border: 1px solid #b9dfc7; border-left: 3px solid #389826; border-radius: 6px; background: #f6fbf7; font: 13px/1.45 system-ui, "Segoe UI", sans-serif; color: #1d2228; }
 .t453-out:empty { display: none; }
 .t453-out .h { padding: 5px 10px; color: #1a7f37; font-weight: 600; border-bottom: 1px solid #d5ecdc; }
-.t453-out pre { margin: 0; padding: 7px 10px; font: 12.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-x: auto; background: none; border: 0; }
+.t453-out pre { margin: 0; padding: 7px 10px; font: 13px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-x: auto; background: none; border: 0; }
 .t453-out .lx-live { padding: 5px 10px; color: #5a6470; }
 .t453-out .lx-value { color: #276f1c; }
 .t453-out .lx-fig { padding: 6px 10px; }
@@ -3716,13 +3947,14 @@ function frameClick(e, fr, where) {
   let u;
   try { u = new URL(href, (lecById(here) || {}).url || location.href); } catch (err) { return; }
   // The page is served from the tool, so a relative link may already read as the tool's address:
-  // this page itself, another lecture by its file name, or else a page of the course site.
+  // this page itself, another lecture by its file name, or else a page of the notes edition (the
+  // course site, before course.json named the notes).
   const own = u.origin === location.origin;
   if (own && u.pathname === "/lecpage") { if (u.hash) lecPush(fr, where, a); scrollFrame(fr, decodeURIComponent(u.hash.slice(1))); return; }
   // The site's own cross-references name their lecture and anchor (data-lec, data-id).
   const tgt = (a.dataset.lec && lecById(a.dataset.lec)) ||
               lectures.lectures.find(l => l.url && (own ? l.url.endsWith("/" + u.pathname.split("/").pop()) : sameDoc(l.url, u)));
-  if (own && !tgt) { const sb = siteBase(); if (sb) u = new URL(u.pathname.replace(/^\/+/, "") + u.search + u.hash, sb); }
+  if (own && !tgt) { const sb = notesBase(); if (sb) u = new URL(u.pathname.replace(/^\/+/, "") + u.search + u.hash, sb); }
   if (tgt) {
     const anc = a.dataset.lec && a.dataset.id ? a.dataset.id : decodeURIComponent(u.hash.slice(1));
     track("xref", { from: here, to: tgt.id, anchor: anc, where });
@@ -3734,6 +3966,143 @@ function frameClick(e, fr, where) {
     return;
   }
   if (/^https?:/.test(u.href)) window.open(u.href, "_blank", "noopener");
+}
+// ---------- Back, forward and recent places (round 3, card 4, his ruling of 12/08) ----------
+// ‹ and › at the left of the top bar, with Alt+← and Alt+→, step through the places visited this
+// sitting; the place's name opens a menu of its page and the last eight places, each returning to
+// where it was left: a script at its line, a lecture at its section. Nothing reloads: open scripts
+// stay in memory, and the lecture view keeps its page while it shows the same lecture. A place
+// counts once the view has stayed on it for two looks 300 ms apart, so a view passed through on
+// the way is not one. While a lecture link's way back is kept (↩ Back, below), ‹ and Alt+← take
+// that first. The list lives in the page: a reload starts it again.
+const hist = { list: [], i: -1, going: null, seen: "" };
+const HIST_MAX = 50, HIST_MENU = 8;
+function histHere() {
+  if (!cstate || !view || !view.top) return null;
+  const tool = !$("view-tool").hidden && !!file, lecPage = view.top === "lecture" && !tool;
+  const p = { top: view.top, item: lecPage ? "" : String(view.item || ""), date: view.top === "meeting" && curMeeting ? curMeeting.date : "",
+              wid: view.top === "work" ? curWork || "" : "", lec: view.top === "lecture" ? curLec || "" : "", rel: tool ? file.rel : "" };
+  p.key = [p.top, p.item, p.date, p.wid, p.lec, p.rel].join("|");
+  return p;
+}
+function histLabel(p) {
+  const fileName = p.rel ? p.rel.split("/").pop() : "";
+  if (p.top === "meeting") {
+    const m = meetings().find(x => x.date === p.date), part = { review: "Review", recap: "Recap", inclass: "In class" }[p.item];
+    return (m ? fmtDate(m.date) + " · " + mShort(m) : "Class day") + (part ? " · " + part : "");
+  }
+  if (p.top === "work") {
+    if (p.wid === UNFILED) return fileName || "Other scripts";
+    const it = workItems().get(p.wid), def = workDef(p.wid), q = def && (def.questions || def.problems || []).find(x => x.id === p.item);
+    return (it ? it.label : p.wid) + (q ? ", " + q.short : fileName ? ", " + fileName : "");
+  }
+  if (p.top === "lecture") return p.item === "script" ? "All of lecture " + p.lec + "'s code" : fileName || "Lecture " + p.lec;
+  if (p.top === "other") return fileName || (cstate.other ? cstate.other.name : "Other work");
+  const fv = T453.views.get(p.top);
+  return (fv && fv.title && T453.call(fv.title, p.item)) || fileName || p.top;
+}
+// Where in the place the student is, kept while there: the script's line, the lecture's section.
+function histSpot(p) {
+  if (p.rel) {
+    if (cm && file && file.rel === p.rel && !$("view-tool").hidden) { const c = cm.getCursor(); p.line = c.line; p.ch = c.ch; p.sub = "line " + (c.line + 1); }
+  } else if (p.top === "lecture") {
+    const fr = $("lecture-frame"), s = fr && fr.dataset.lec === p.lec ? lecSpot(fr, "page") : null;
+    if (s) { p.spot = s; p.sub = s.label.replace(/^Lecture [\d.]+(, )?/, "") || "its top"; }
+  } else if (p.top === "meeting" && p.item === "overview") p.sub = "class day";
+}
+// A place is kept as go() arrives at it (histVisit, at go's end), so even a place passed through
+// quickly counts; the look every 300 ms keeps the spot where the student is, and catches a view
+// changed without go() once it has stayed for two looks.
+function histVisit() {
+  const p = histHere();
+  if (!p) return;
+  hist.seen = p.key;
+  const cur = hist.list[hist.i];
+  if (cur && cur.key === p.key) { hist.going = null; histSpot(cur); renderHistNav(); return; }
+  const g = hist.going;
+  hist.going = null;
+  if (g !== null && hist.list[g] && hist.list[g].key === p.key) hist.i = g;    // ‹ or › arrived
+  else {
+    p.label = histLabel(p);
+    hist.list.splice(hist.i + 1);
+    hist.list.push(p);
+    if (hist.list.length > HIST_MAX) hist.list.shift();
+    hist.i = hist.list.length - 1;
+  }
+  histSpot(hist.list[hist.i]);
+  renderHistNav();
+}
+function histLook() {
+  const p = histHere();
+  if (!p) return;
+  const cur = hist.list[hist.i];
+  if (cur && cur.key === p.key) { histSpot(cur); hist.seen = p.key; return; }
+  if (p.key !== hist.seen) { hist.seen = p.key; return; }       // seen once: a place once it stays
+  histVisit();
+}
+setInterval(histLook, 300);
+// Back to a place as it was left. A script: its file (open ones are in memory), then its line.
+async function histGo(p, how) {
+  if (p.rel) { if (await openFile(p.rel, how)) await syncViewToFile(); }
+  else if (p.top === "lecture") {
+    const fr = $("lecture-frame");
+    if (p.spot) fr._restore = p.spot;
+    if (view.top === "lecture" && curLec === p.lec && !$("view-lecture").hidden && fr.dataset.lec === p.lec && fr.dataset.ready === "1") { if (p.spot) lecRestore(fr); }
+    else await go("lecture", p.spot ? p.spot.at || "" : "", how, null, null, p.lec);
+  } else await go(p.top, p.item, how, p.date ? meetings().find(m => m.date === p.date) || null : null, p.wid || null, p.lec || null);
+  if (p.rel && p.line != null && cm && file && file.rel === p.rel && cm.getCursor().line !== p.line) { cm.setCursor({ line: p.line, ch: p.ch || 0 }); cm.scrollIntoView(null, 120); }
+}
+// ‹ (d = -1) or › (d = 1). A lecture link's way back comes first, while the lecture is in view.
+async function histStep(d, how) {
+  if (d < 0 && lecBack.length && (!$("view-lecture").hidden || (!$("view-tool").hidden && !$("pane-lectures").hidden))) return lecReturn(how);
+  const j = (hist.going !== null ? hist.going : hist.i) + d, p = hist.list[j];     // pressed again before arriving: from where it is going
+  if (!p) return;
+  hist.going = j;
+  track("history", { step: d, to: p.label, how });
+  await histGo(p, "history");
+}
+const histTip = (d) => {
+  if (d < 0 && lecBack.length) return "Back to " + lecBack[lecBack.length - 1].label + " (" + kb("Alt+←") + ")";
+  const p = hist.list[hist.i + d];
+  return p ? (d < 0 ? "Back to " : "Forward to ") + p.label + (p.sub ? ", " + p.sub : "") + " (" + kb(d < 0 ? "Alt+←" : "Alt+→") + ")"
+           : d < 0 ? "Back: no place before this one yet" : "Forward: no place after this one";
+};
+function renderHistNav() {
+  const nav = $("place-nav");
+  if (!nav) return;
+  for (const [b, d] of [[nav.firstChild, -1], [nav.lastChild, 1]]) {
+    b.disabled = d < 0 ? !(hist.i > 0 || lecBack.length) : hist.i >= hist.list.length - 1;
+    b.title = histTip(d);
+  }
+}
+function histNav(box) {
+  const nav = el("span", "pnavs");
+  nav.id = "place-nav";
+  for (const [t, d, id] of [["‹", -1, "place-back"], ["›", 1, "place-fwd"]]) {
+    const b = el("button", "pnav", t);
+    b.id = id;
+    b.addEventListener("click", (e) => { e.stopPropagation(); histStep(d, "button"); });
+    nav.appendChild(b);
+  }
+  box.appendChild(nav);
+  renderHistNav();
+}
+// The place's name: its page first, then the last eight places, the one here marked.
+function histMenu(b, text, fn, sub) {
+  const rows = [{ label: text, sub, act: fn }], seen = new Set(), recent = [];
+  for (let j = hist.list.length - 1; j >= 0 && recent.length < HIST_MENU; j--) {
+    const p = hist.list[j];
+    if (seen.has(p.key)) continue;
+    seen.add(p.key);
+    recent.push([p, j]);
+  }
+  if (recent.length) {
+    rows.push("-", { head: "Recent places" });
+    for (const [p, j] of recent)
+      rows.push({ label: p.label, sub: j === hist.i ? "here" : p.sub || "", on: j === hist.i, act: () => { track("history", { to: p.label, how: "menu" }); histGo(p, "history"); } });
+  }
+  const r = b.getBoundingClientRect();
+  menu(rows, r.left, r.bottom + 4, "recent");
 }
 // ---------- Return (his test, 12/07): back to where a link in a lecture was followed from ----------
 // A link inside a lecture page that moves the view (to another lecture, a section, an example, an
@@ -3770,6 +4139,19 @@ function lecPush(fr, where, from) {
   if (lecBack.length > 30) lecBack.shift();
   renderPlace();
 }
+// The first heading in the upper half of a lecture frame's view, as a spot's head: its id and
+// its height in the view (Full width ↗, where the width changes and an offset would not hold).
+function lecHeadInView(fr) {
+  const d = frameDoc(fr);
+  if (!d) return null;
+  const h = d.defaultView.innerHeight;
+  for (const x of d.querySelectorAll(LEC_HEADS)) {
+    const top = x.getBoundingClientRect().top;
+    if (top >= h / 2) break;
+    if (top >= 0) { const id = /^H[23]$/.test(x.tagName) ? (x.closest("section") || {}).id : x.id; if (id) return { id, off: -top }; }
+  }
+  return null;
+}
 function lecForget() { if (lecBack.length) { lecBack.length = 0; renderPlace(); } }
 // The spot put back once the page is in (its fonts settled; KaTeX has drawn by its load), then
 // once more a moment later unless the student has scrolled since, in case the page moved under it.
@@ -3803,15 +4185,17 @@ async function lecReturn(how) {
   if (view.top === "lecture" && curLec === s.lec && !$("view-lecture").hidden && fr.dataset.lec === s.lec && fr.dataset.ready === "1") { view.item = s.at; lecRestore(fr); renderPlace(); }
   else await go("lecture", s.at, "return", null, null, s.lec);
 }
-// Alt+← while a lecture is shown, outside the script and the boxes; in the page's frame too.
+// Alt+← and Alt+→ (round 3, card 4): back and forward through the places, a lecture link's way
+// back first (histStep). Anywhere but a text box: in the script too, where they went to the line's
+// start and end (Home and End do that), and in a lecture's frame. The browser's own Back is kept
+// from them, so the dashboard is never left by accident.
 function lecKey(e) {
-  if (!(e.altKey && (e.key === "ArrowLeft" || e.key === "Left")) || e.ctrlKey || e.shiftKey || e.metaKey || !lecBack.length) return;
-  if (cm && cm.hasFocus()) return;
+  const k = e.key, left = k === "ArrowLeft" || k === "Left";
+  if (!e.altKey || e.ctrlKey || e.shiftKey || e.metaKey || !(left || k === "ArrowRight" || k === "Right")) return;
   const t = e.target;
-  if (t && t.closest && t.closest("input, textarea, select, [contenteditable=true]")) return;
-  if ($("view-lecture").hidden && ($("view-tool").hidden || $("pane-lectures").hidden)) return;
+  if (!(cm && cm.hasFocus()) && t && t.closest && t.closest("input, textarea, select, [contenteditable=true]")) return;
   e.preventDefault(); e.stopPropagation();
-  lecReturn("alt-left");
+  histStep(left ? -1 : 1, left ? "alt-left" : "alt-right");
 }
 const insertLabel = () => "Insert into " + (file ? file.name : "the script");
 function refreshInsertLabels() {
@@ -4067,6 +4451,24 @@ function renderLecturesPanel() {
   toc.disabled = true;
   toc.addEventListener("change", () => { if (!toc.value) return; lecPush(lpFrame, "panel"); lpanel.anchor = toc.value; scrollFrame(lpFrame, toc.value); track("lectures-tab", { lecture: lpanel.lec, how: "contents", anchor: toc.value }); toc.value = ""; });
   head.appendChild(toc);
+  // Full width ↗ (round 3, card 5): the same lecture at the same place as the main view; ‹ (Alt+←)
+  // returns to the script, which stays as it was.
+  if (lpanel.lec) {
+    const fw = el("button", "lp-full", "Full width ↗");
+    fw.id = "lp-full";
+    fw.title = "Lecture " + lpanel.lec + " at this place, across the window; ‹ in the top bar (" + kb("Alt+←") + ") comes back to the script";
+    fw.addEventListener("click", () => {
+      const s = lpFrame && lpFrame.dataset.lec === lpanel.lec ? lecSpot(lpFrame, "page") : null, fr = $("lecture-frame");
+      // The tab is narrower than the window, so a spot measured from a heading far above would land
+      // short or long across it: the heading in view in the tab, at the same height, instead.
+      const inView = s && lecHeadInView(lpFrame);
+      if (inView) s.head = inView;
+      track("lectures-tab", { lecture: lpanel.lec, how: "full-width", at: s ? s.at : lpanel.anchor });
+      if (s) fr._restore = s;           // the lecture view puts the spot back once its page is in (renderLectureView)
+      go("lecture", s ? s.at || "" : lpanel.anchor || "", "full-width", null, null, lpanel.lec);
+    });
+    head.appendChild(fw);
+  }
   pane.insertBefore(head, pane.firstChild);
   if (!lpanel.lec) {
     if (lpFrame) lpFrame.hidden = true;
@@ -4236,19 +4638,20 @@ function todoItems() {
     if (m.date < today || m.date > later) continue;
     if (m.lecture && !T453.todoOwn.has("review")) out.push({ date: m.date, label: "Review " + m.lecture.id, when: fmtDate(m.date) + " 7:00 am", act: () => go("meeting", "review", "todo", m) });
     const r = actRelease(m);
-    if (r && r.released && m.date === today) out.push({ date: m.date, label: "In class: " + r.a.title, when: "today", act: () => go("meeting", "inclass", "todo", m) });
-    for (const x of m.due || []) if (x.id) out.push({ date: m.date, label: x.label + " due", when: fmtDate(m.date) + " 7:00 am", act: () => go("work", "overview", "todo", null, x.id) });
-    for (const x of m.assessed || []) if (x.id) out.push({ date: m.date, label: x.label + " assessed in class", when: fmtDate(m.date), act: () => go("work", "overview", "todo", null, x.id) });
+    if (r && r.released && m.date === today) out.push({ date: m.date, label: "In class: " + r.a.title, when: "today", inclass: m.date, act: () => go("meeting", "inclass", "todo", m) });
+    for (const x of m.due || []) if (x.id) out.push({ date: m.date, label: x.label + " due", when: fmtDate(m.date) + " 7:00 am", work: x.id, act: () => go("work", "overview", "todo", null, x.id) });
+    for (const x of m.assessed || []) if (x.id) out.push({ date: m.date, label: x.label + " assessed in class", when: fmtDate(m.date), work: x.id, act: () => go("work", "overview", "todo", null, x.id) });
     if (m.kind === "exam") out.push({ date: m.date, label: m.event, when: fmtDate(m.date), act: () => go("meeting", "overview", "todo", m) });
   }
   // A stage released and not yet submitted: the agent question waits on the student.
   for (const [id, def] of Object.entries((cstate && cstate.workdefs) || {})) {
     for (const q of (def.questions || [])) if (q.kind === "agent") {
       const st = qState(id, q);
-      if (st.started && st.refs < q.stages && st.stages > st.refs) out.push({ date: today, label: workLabel(id) + " " + q.short + ": stage " + st.stages + " released", when: "now", fresh: true, act: () => openQuestion(id, q.id) });
+      if (st.started && st.refs < q.stages && st.stages > st.refs) out.push({ date: today, label: workLabel(id) + " " + q.short + ": stage " + st.stages + " released", when: "now", fresh: true, work: id, note: q.short + " stage " + st.stages + " released", act: () => openQuestion(id, q.id) });
     }
   }
-  // The features' rows (T453.registerTodo).
+  // The features' rows (T453.registerTodo). A row may name its assignment (work) or its class day's
+  // in-class activity (inclass), and a note: the sidebar's row for it then carries it (round 4, card 2).
   for (const fn of T453.todo) for (const x of T453.call(fn, { today, week, later }) || []) if (x && x.date && x.label && x.act) out.push(x);
   out.sort((a, b) => a.date.localeCompare(b.date));
   return { today, week, groups: [["Overdue", out.filter(x => x.date < today)], ["Today", out.filter(x => x.date === today)],
@@ -4323,6 +4726,8 @@ function renderMeeting() {
   // The coming meeting is marked today on its day, else next (the sidebar's marks, 12/07).
   if (isToday(m)) k.appendChild(el("span", "tag-today", (m.date === cstate.today.date ? "today" : "next") + (cstate.today.sample ? " (sample)" : "")));
   p.append(k, el("h1", null, mTitle(m)));
+  const csl = classScreenLink(m);
+  if (csl) p.appendChild(csl);
   if (cstate.today && cstate.today.sample)
     p.appendChild(el("div", "sample", "Sample calendar: F26's meetings stand in for Spring 2027's until build_schedule.py writes the course's course.json. \"Today\" is set to " +
       fmtDate(cstate.today.date, true) + ", the meeting whose in-class activity is built; HW 1 and Study guide 1 carry sample questions (iteration 7); the other items are not written yet."));
@@ -4342,9 +4747,11 @@ function renderMeeting() {
       rl.title = "The lecture as the course site posts it, here, with Run and Copy on its code blocks";
       rl.addEventListener("click", () => openLecture(m.lecture.id, "", "class-day"));
       li1.append(rl, document.createTextNode("  " + m.lecture.id + ": " + m.lecture.title + " · "));
-      li1.appendChild(link("on the course site ↗", m.lecture.url, "notes"));
+      const inNotes = notesBase() !== siteBase() && String(m.lecture.url).startsWith(notesBase());
+      li1.appendChild(link(inNotes ? "in the notes ↗" : "on the course site ↗", m.lecture.url, "notes"));
     } else li1.appendChild(el("span", "dim", "Lecture " + m.lecture.id + ": not yet posted"));
-    if (m.lecture.video && m.lecture.more) li1.append(document.createTextNode(" · "), link("its video ↗", m.lecture.more, "video"));
+    const vid = videoUrl(m.lecture);
+    if (vid) li1.append(document.createTextNode(" · "), link("its video ↗", vid, "video"));
     li2.appendChild(document.createTextNode("Review, due " + fmtDate(m.date) + ", 7:00 am  "));
     const rb = el("button", "plain", "Review");
     rb.addEventListener("click", () => go("meeting", "review", "overview"));
@@ -4422,7 +4829,8 @@ function renderItem(item, how) {
   } else if (item === "recap") {
     c.appendChild(el("h2", null, "Recap: " + mTitle(m)));
     c.appendChild(el("p", null, "Posted after class: the class's results and what students found difficult, as 754's recap pages were."));
-    if (m.recap && m.lecture && m.lecture.more) { const p = el("p"); p.appendChild(link("F26's recap for this lecture ↗", m.lecture.more, "recap")); c.appendChild(p); }
+    const ru = recapUrl(m);
+    if (ru) { const p = el("p"); p.appendChild(link(isUrl(m.recap) ? "The recap on the course site ↗" : "F26's recap for this lecture ↗", ru, "recap")); c.appendChild(p); }
   } else {
     const r = m && actRelease(m);
     c.appendChild(el("h2", null, r && r.coming ? "In-class activity: released " + fmtDate(r.on) : "No in-class activity file for this day yet"));
@@ -4469,7 +4877,7 @@ function renderWork() {
       list.appendChild(box);
     }
     p.appendChild(list);
-    p.appendChild(el("div", "legend", "In class, this homework's paper part carries one item on its computation, read by a person on every paper. AI reach: 0 none, 2 read and explain, 5 full."));
+    p.appendChild(el("div", "legend", "In class, this homework's paper part carries one item on its computation, read by a person on every paper. AI on its questions: off, explain only, or full (the agent question)."));
   } else if (def && def.problems) {
     p.appendChild(el("div", "sample", "Sample problems written for the prototype, standing in for Study guide 1's. A multi-step problem opens on script first, then by hand, the first choice; paper alone is one click further (round 15, card 4). Answers come back after an attempt is sent."));
     p.appendChild(el("h2", null, "Problems"));
@@ -4489,11 +4897,14 @@ function renderWork() {
     row.append(el("div", "label", "My study sheet"), el("div", "facts", "One print of your scripts for this guide's problems, compact and with their step labels: the procedures you may bring to the exam. "), sb);
     p.appendChild(row);
   } else {
-    p.appendChild(el("div", "sample", "Not written in this sample: its questions are listed here once released. Scripts you start for it are kept in work/" + id + "/."));
+    // An "other" item (the install, the first model) has no questions to release: its page says
+    // only where its scripts go, and an empty folder is "No scripts yet", not "Not started".
+    const other = it.kind === "other";
+    p.appendChild(el("div", "sample", (other ? "" : "Not released yet: its questions are listed here once released. ") + "Scripts started for it are kept in " + itemsPrefix() + id + "/."));
     const scripts = cstate.work[id] || [], row = el("div", "card");
     row.appendChild(el("div", "label", "Scripts"));
     const box = el("div", "witem"), ws = el("div", "wscripts");
-    ws.appendChild(el("span", "st " + (scripts.length ? "ok" : "wait"), scripts.length ? scripts.length + (scripts.length === 1 ? " script:" : " scripts:") : "Not started"));
+    ws.appendChild(el("span", "st " + (scripts.length ? "ok" : "wait"), scripts.length ? scripts.length + (scripts.length === 1 ? " script:" : " scripts:") : (other ? "No scripts yet" : "Not started")));
     for (const s of scripts) { const b = el("button", "script", s); b.addEventListener("click", async () => { if (await openFile(itemPath(id, s), "work")) syncViewToFile(); }); ws.appendChild(b); }
     const sf = startForm(it), nb = el("button", "plain", it.kind === "study-guide" ? "Start a script for a problem" : "New script");
     nb.addEventListener("click", () => newScriptPop({ dir: itemPath(id), name: id + "-" + (scripts.length + 1) + ".jl", form: sf.form, title: it.label + (it.scope ? " (" + it.scope + ")" : ""), note: sf.note, heading: "A new script for " + it.label, fixed: true }, nb));
@@ -4711,6 +5122,7 @@ function updateCtx() {
   if (c.kind === "guide") md.textContent = workLabel(c.witem.id) + " " + (c.qdef ? c.qdef.short : "") + " · study guide";
   md.hidden = !md.textContent;
   md.title = c.act ? "An in-class activity" : c.witem ? "Part of " + workLabel(c.witem.id) : "";
+  syncPKind();
   const g = $("c-group");
   g.hidden = !c.group;
   g.textContent = c.group > 1 ? "Group of up to " + c.group : "Individual";
@@ -4760,12 +5172,14 @@ function groupPop(anchor) {
   place(pop, r.left, r.bottom + 4);
   track("click", { what: "group-chip" });
 }
-function claimPop() {
+// The group's claim form. By default it sends the script's Submit (ctx.group, the Submit button);
+// a workbench gives its own group size, anchor and what to do with the accounts.
+function claimPop(onSend, anchor, group) {
   closePop();
-  const pop = el("div", "pop form"), inputs = [];
+  const size = group || ctx.group, pop = el("div", "pop form"), inputs = [];
   pop.appendChild(el("h4", null, "Submit for the group"));
-  pop.appendChild(el("p", null, "Name the others in the group by their GitHub accounts, up to " + (ctx.group - 1) + ". The work goes in once, for everyone named, and lands in each member's repository."));
-  for (let i = 0; i < ctx.group - 1; i++) {
+  pop.appendChild(el("p", null, "Name the others in the group by their GitHub accounts, up to " + (size - 1) + ". The work goes in once, for everyone named, and lands in each member's repository."));
+  for (let i = 0; i < size - 1; i++) {
     const inp = el("input");
     inp.type = "text"; inp.placeholder = "GitHub account"; inp.spellcheck = false;
     pop.append(el("label", null, "Member " + (i + 2)), inp);
@@ -4773,15 +5187,15 @@ function claimPop() {
   }
   const btns = el("div", "btns"), cancel = el("button", null, "Cancel"), go2 = el("button", "go", "Submit for the group");
   cancel.addEventListener("click", closePop);
-  const send = () => { closePop(); submit(inputs.map(i => i.value.trim()).filter(Boolean)); };
+  const send = () => { closePop(); const who = inputs.map(i => i.value.trim()).filter(Boolean); onSend ? onSend(who) : submit(who); };
   go2.addEventListener("click", send);
   for (const i of inputs) i.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
   btns.append(cancel, go2);
   pop.appendChild(btns);
-  const r = $("submit").getBoundingClientRect();
+  const r = (anchor || $("submit")).getBoundingClientRect();
   place(pop, r.right - 430, r.bottom + 4);
   if (inputs[0]) inputs[0].focus();
-  track("claim-open", { group: ctx.group });
+  track("claim-open", { group: size });
 }
 // The working time: counted from when the activity was first opened here (in class it would
 // count from the activity's start); nothing stops at zero.
@@ -5070,9 +5484,11 @@ async function submitAttempt() {
   const paper = isPaperOnly(), c = ctx;
   if (running) return;
   if (paper && !(file.photos || []).length) { showPanel("hand", "attempt"); notice("Paper only: add a photo of your attempt first."); return; }
+  const closing = await T453.closing({ anchor: $("submit") });
+  if (!closing) return;
   busy(true, "Sending the attempt…");
   try {
-    const r = await api("/api/attempt", { rel: file.rel, item: c.witem.id, p: c.q, text: paper ? null : cm.getValue(), paper });
+    const r = await api("/api/attempt", { rel: file.rel, item: c.witem.id, p: c.q, text: paper ? null : cm.getValue(), paper, closing, started: T453.isoLocal(file.opened) });
     track("attempt", { item: c.witem.id, p: c.q, paper, ok: r.data.ok !== false });
     // Only a real attempt is sent (the server's rule: the script's own code, or a photo on paper).
     if (r.data.ok === false) { showPanel("hand", "attempt"); notice(r.data.reason || "The attempt was not sent.", [], false); return; }
@@ -5227,7 +5643,7 @@ async function start() {
     b.addEventListener("click", (e) => { e.stopPropagation(); setSideOver(true, b.dataset.focus); });
   document.addEventListener("click", (e) => { if (document.body.classList.contains("sideover") && !e.target.closest("#side")) setSideOver(false); });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("sideover")) setSideOver(false); });
-  window.addEventListener("keydown", lecKey);
+  window.addEventListener("keydown", lecKey, true);     // before the editor's own Alt+arrows
   // Ctrl+click on a reference in a script's comment ("Ex. 4 in Lecture 1.1") opens it in the Lectures tab (card 4).
   cm.getWrapperElement().addEventListener("mousedown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.button !== 0) return;

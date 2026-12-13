@@ -16,7 +16,7 @@
   const runs = {};         // this visit's run outputs, by "<lecture>:<item>"
   const picks = {};        // the six's choices before they are saved, by "<lecture>:<Q>"
   const drafts = {};       // text typed and not yet saved, kept across redraws
-  const RV = window.T453Review = { state: () => cur, panel: null };
+  const RV = window.T453Review = { state: () => cur, panel: null, reload: () => load() };   // reload: the record event's path, for W12's race check
 
   const DASH = " " + String.fromCharCode(8212) + " ";               // 754's heading separator
   const ui = (s) => String(s || "").split(DASH).join(": ");        // a heading label, for the page
@@ -77,14 +77,14 @@
   const onTalk = () => onReview() && !!cur && !!cur.ok && !!cur.state && cur.state.next === "talk";
   const panelPlace = () => ({ kind: "review", id: lec, title: "Review " + (cur && cur.ok ? cur.title : lec) });
   let opened = "", lastLook = 0;
-  function openPanel(force) {
+  function openPanel(force, after) {
     const P = T453.panel;
     if (!P || !P.open) return false;
-    const key = lec + "#" + (cur.runs || 1);
+    const key = lec + "#" + (cur.runs || 1) + (after ? "+after" : "");
     if (!force && opened === key) return false;
     opened = key;
-    track("review", { lecture: lec, step: "panel-open" });
-    T453.call(() => P.open({ place: panelPlace(), reason: "Talk it over: the review of lecture " + lec }));
+    track("review", { lecture: lec, step: after ? "panel-open-after" : "panel-open" });
+    T453.call(() => P.open({ place: panelPlace(), reason: (after ? "After the questions: the review of lecture " : "Talk it over: the review of lecture ") + lec }));
     return true;
   }
   function closePanel() { const P = T453.panel; if (P && P.close) T453.call(() => P.close("Done: the student ended the review's talk on the page.")); }
@@ -98,24 +98,35 @@
     if (d.state.next !== "talk" || d.plant_made !== cur.plant_made) { cur = d; draw(); linkClosed(); }
   }, 700);
 
+  // Each load and step takes the next number; a load's answer is applied only if nothing began
+  // after it (a step's answer is always applied), so a slow read cannot undo a step. A load asked
+  // for during a step waits and runs once after the step's answer; a step is refused only while
+  // another step is in flight.
+  let gen = 0, acting = false, pending = false;
   async function load() {
+    if (acting) { pending = true; return; }
+    const mine = ++gen;
     busy = true;
     let r;
-    try { r = await api("/api/review", { id: lec }); } finally { busy = false; }
+    try { r = await api("/api/review", { id: lec }); } finally { if (mine === gen) busy = false; }
+    if (mine !== gen) return;
     cur = r.data || { ok: false, reason: "The review could not be read." };
     draw();
     linkClosed();
   }
   // A step: sent to the server, which answers with the review as it now stands.
   async function act(path, body, btn, where) {
-    if (busy) return null;
+    if (acting) return null;
+    acting = true;
+    ++gen;
     busy = true;
     if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = btn.dataset.busy || "Saving…"; }
     track("review", { lecture: lec, step: path.split("/").pop() });
     let r;
-    try { r = await api(path, Object.assign({ id: lec }, body)); } finally { busy = false; }
+    try { r = await api(path, Object.assign({ id: lec }, body)); } finally { acting = false; busy = false; }
     const d = r.data || {};
     if (d.review) cur = d.review;
+    if (pending) { pending = false; setTimeout(load, 0); }
     if (!d.ok) {
       if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
       const e = (where || host).querySelector(".rv-err") || (where || host).appendChild(el("div", "rv-err"));
@@ -168,6 +179,7 @@
     else if (phase("reveal") !== "later") inner.appendChild(drawNoSix(phase("reveal")));
     inner.appendChild(drawReadBack(phase("revised")));
     inner.appendChild(drawChange(phase("change")));
+    if (next === "submit") inner.appendChild(drawAfter());     // step 6b: optional, from the saved change question to Submit
     inner.appendChild(drawSubmit(phase("submit")));
     if (RV.panel) T453.call(RV.panel, inner, cur);      // a feature's own addition beside the form
     host.scrollTop = keep;
@@ -483,6 +495,7 @@
     if ((cur.missed || []).length) {
       box.appendChild(el("div", "rv-oh", "What each question not answered right was checking"));
       for (const x of cur.missed) box.appendChild(el("div", "rv-miss", x));
+      box.appendChild(el("p", "rv-note rv-after-line", "A missed question can be gone through with the assistant after the read-back."));
     }
   }
   function drawNoSix(phase) {
@@ -520,13 +533,32 @@
     }
     return sec;
   }
+  // Step 6b, after the questions (optional): the assistant, in the panel, offers to go through the
+  // most difficult item or a missed question using the lecture (754's offers). It opens when the
+  // change question is saved and ends at Submit, which stays ready throughout. What the assistant
+  // recorded (review_after_record) is listed once it is in the file.
+  function drawAfter() {
+    const sec = section("After the questions", "now", "rv-after");
+    sec.appendChild(el("p", "rv-lead", "Optional: go through the most difficult item, or a missed question, with the assistant, using the lecture. Submit is ready at any time."));
+    const row = sec.appendChild(el("div", "rv-runrow"));
+    if (T453.panel && T453.panel.open) row.appendChild(button("Open the AI panel", "rv-btn rv-panel", () => openPanel(true, true)));
+    const es = (cur.state && cur.state.after && cur.state.after.entries) || [];
+    if (es.length) {
+      sec.appendChild(el("div", "rv-oh", "Answered after the questions"));
+      for (const e of es) said(sec, e.asked_for === "follow-up" ? "Follow-up" : "Went through", e.said);
+    }
+    return sec;
+  }
   function drawSubmit(phase) {
     const sec = section("Submit", phase, "rv-submit");
     if (phase === "later") return sec;
     sec.appendChild(el("p", "rv-note", "Submit sends " + cur.file + " and one line of the activity log to GitHub. The review is then complete."));
+    // The first of the two closing questions; the second is item 3, which the review asked already.
+    sec.appendChild(el("label", "rv-prompt", "Anything to go over in class? A topic, a question, something that did not click. Blank means nothing."));
+    const wants = sec.appendChild(textbox("wants_covered", "", 2));
     sec.appendChild(button("Submit the review", "rv-btn main rv-go", async (b) => {
-      const d = await act("/api/review/submit", {}, b, sec);
-      if (d) { lastGit = d.git; await loadCourse(); renderBar(); updateTodoCount(); draw(); }
+      const d = await act("/api/review/submit", { closing: { wants_covered: wants.value } }, b, sec);
+      if (d) { clear("wants_covered"); lastGit = d.git; await loadCourse(); renderBar(); updateTodoCount(); draw(); }
     }, "Sending…"));
     return sec;
   }

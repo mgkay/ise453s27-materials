@@ -11,6 +11,10 @@ formulation and an implementation, and nothing else. The deep dive's rule: Claud
 formulation, then the implementation, keeping the concept's constraint names, and asks where the
 concept is ambiguous rather than resolving it. It never edits the concept.
 
+The same workbench serves an in-class activity whose header has `#! workbench:`: its files are
+`<id>.md` (the student's words) and `<id>-claude.md` (Claude's), beside the activity's script, and
+Claude works there only at that activity's AI level, which the `workbench` tool reports.
+
 ## 1. Find the files
 
 Call the dashboard's `workbench` tool (server `ise453`) with no arguments. It names the four files

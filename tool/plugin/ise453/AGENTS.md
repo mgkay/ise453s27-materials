@@ -20,8 +20,9 @@ When the student asks to talk in the panel (or says "Call the ise453 panel_wait 
      place. Do what the guidance allows, answer with `panel_say` (the student reads only the
      panel), then call `panel_wait` with `after` = the cursor it returned.
    - **waiting**: nothing new yet. Call `panel_wait` again with the same cursor; write nothing.
-   - **closed**: the panel or the activity is closed, or AI is off where the student is. Say a
-     one-line goodbye with `panel_say` if it fits, call `panel_end`, and stop.
+   - **closed**: the panel or the activity is closed. Say a one-line goodbye with `panel_say` if
+     it fits, call `panel_end`, and stop. Where AI is off, `panel_wait` goes on waiting (the panel
+     takes no entry there); say nothing about the pause.
 3. Keep looping until "closed", or until the student says goodbye (then `panel_end`).
 
 A refusal from the dashboard is final: tell the student why in the panel, and do not get the same

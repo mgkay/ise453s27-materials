@@ -49,8 +49,11 @@ const MAX_WAIT = 1500       # seconds: the longest any tool may wait, when the c
 const MAX_TEXT = 60_000     # characters of a script or block returned at most
 
 # ---------- the AI reach (deep dive Sec. 3; round 15, Q1) ----------
-const REACH_NAMES = ("none", "hand-off", "read and explain", "converse in the panel, gated",
-                     "propose changes", "full")
+# The page's own words for each reach (the AI line at the foot of the dashboard, AI_WORDS in
+# assets/index.html), so the assistant names a reach as the student sees it, never by its number.
+const REACH_NAMES = ("off", "hand-off only", "explain only", "talk it over, gated",
+                     "proposes changes", "full")
+const SAY_REACH = "To the student, name it by the AI line's words at the foot of the dashboard (\"AI: explain only\"), never by its number."
 # What the assistant may do at each reach, in one line, so a refusal never surprises.
 const REACH_MAY = (
     "nothing through the dashboard",
@@ -77,6 +80,9 @@ reach_dict(r::Reach) = Dict{String,Any}("level" => r.level, "name" => reach_name
                                         "may" => REACH_MAY[r.level+1])
 
 const NO_SETTING = Reach(0, "this script has no course AI setting, so the link reads nothing from it")
+# A page with no script in front, a homework's page on the way to its question: nothing to read,
+# so 0, but a panel_wait under way keeps waiting there instead of ending the session (Panel.jl).
+const NOTHING_OPEN = Reach(0, "no script is open here")
 const UNTIL_RELEASE = "this activity allows no AI until its answer is released"
 const IN_CLASS = "this in-class activity allows no AI in class; explain only once its answer is released"
 const AFTER_CLASS = "the in-class activity's answer is released: explain only, to compare the group's script with it"
@@ -315,7 +321,7 @@ function refusal(tool, ctx::Ctx, r::Reach)
     need = NEEDS[tool]
     a["status"] = "refused"
     a["message"] = "Refused: $(r.why) (AI reach $(r.level), $(reach_name(r))); $tool needs reach $need " *
-                   "($(REACH_NAMES[need+1])). Tell the student why, and do not get the same thing another way."
+                   "($(REACH_NAMES[need+1])). Tell the student why, and do not get the same thing another way. " * SAY_REACH
     return a
 end
 
@@ -469,7 +475,7 @@ register_tool!("where_am_i",
 register_tool!("read_script",
     "The text of the script open in the dashboard, its lines numbered; or, with `path`, another " *
     "script (.jl) under the student's course folder, by its path there as where_am_i gives it. " *
-    "Refused where the AI reach is below 2 (read and explain), and for any path outside the folder.",
+    "Refused where the AI reach is below 2 (explain only), and for any path outside the folder.",
     obj(Dict{String,Any}("path" => Dict("type" => "string",
         "description" => "A script's path under the student's course folder; leave it out for the open script."))),
     read_script; needs = 2)
@@ -530,8 +536,17 @@ function call_tool(name, args, ctx::Ctx)
     catch e
         failure(name, ctx, "The dashboard could not answer: " * scrub(sprint(showerror, e), ctx))
     end
-    return Dict{String,Any}("content" => [Dict("type" => "text", "text" => render(a))],
-                            "structuredContent" => a, "isError" => a["status"] == "error")
+    # An answer may carry pictures (see_figures): as MCP image items after the text, never inside
+    # structuredContent (the text would then repeat a megabyte of base64).
+    imgs = pop!(a, "images", nothing)
+    content = Any[Dict("type" => "text", "text" => render(a))]
+    imgs === nothing || for im in imgs
+        # A plain string is a PNG; a Dict carries its own "data" and "mimeType" (a photo may be a JPEG).
+        im isa AbstractDict ? push!(content, Dict("type" => "image", "data" => String(im["data"]),
+                                                  "mimeType" => String(get(im, "mimeType", "image/png")))) :
+                              push!(content, Dict("type" => "image", "data" => String(im), "mimeType" => "image/png"))
+    end
+    return Dict{String,Any}("content" => content, "structuredContent" => a, "isError" => a["status"] == "error")
 end
 
 rpc_error(id, code, msg) = Dict{String,Any}("jsonrpc" => "2.0", "id" => id, "error" => Dict("code" => code, "message" => msg))

@@ -24,14 +24,22 @@ back if a script changes them, as the server's own guard does.
 =#
 module Homework
 
-import JSON3
+import JSON3, Dates
 
 export check, judgment_checks, nine_checks
 
 const Finding = NamedTuple{(:question, :check, :ok, :says),Tuple{String,String,Union{Bool,Nothing},String}}
 finding(q, c, ok, says) = Finding((String(q), String(c), ok, String(says)))
 
-const NOT_RUN = "not run (needs the Claude link)"
+const NOT_RUN = "not run (needs the assistant in the AI panel)"
+# Words a finding never carries: it never says whether the work is right, and never teaches. The test
+# holds every finding to them, and the assistant's reports are refused when they contain one.
+const GRADING_WORDS = r"\b(?:correct|incorrect|right|wrong|good|great|well done|nice|should)\b"i
+# Each script the Check ran, for the assistant's judgment checks (src/features/HomeworkJudge.jl): the
+# time, the run's output (the folder's path taken out, the last ~20 kB), and the hash of the script's
+# bytes when the run was made, so a later edit shows as stale. In memory only.
+const LAST_RUN = Dict{String,NamedTuple}()
+const RUN_TEXT_MAX = 20_000
 const CHECKS_ASKED = 2                    # "Report two validation checks per question" (754 HOMEWORK.md)
 const PHOTO_LIMIT = 2 * 1024^2            # "under about 2 MB" (754 HOMEWORK.md, Submitting hand work)
 const TIMEOUT = 120                       # seconds a script is given before it is stopped
@@ -230,6 +238,20 @@ end
 script_checks(path, nine) = reported_checks(script_lines(path, nine), nine, basename(path))
 notes_checks(path, nine) = reported_checks(notes_lines(path, nine), nine, basename(path))
 
+"""
+    reported_names(items, item, q, nine) -> Vector{String}
+
+The check names question `q` of `item` reports, as the Check reads them (the script's, then the
+notes'), each once, as written; the course log's `checks_named` for the question. Empty when the
+question reports none or has no script.
+"""
+function reported_names(items, item, q, nine)
+    dir = joinpath(items, item)
+    s, notes = joinpath(dir, "$item-$q.jl"), joinpath(dir, "$item-$q.md")
+    r = vcat(isfile(s) ? script_checks(s, nine) : Reported[], isfile(notes) ? notes_checks(notes, nine) : Reported[])
+    return unique([x.name for x in r if !isempty(x.name)])
+end
+
 # ---------- running a script ----------
 function run_script(path, env, timeout)
     t0 = time()
@@ -294,6 +316,13 @@ function first_error(text, script)
     msg[1] = replace(msg[1], r"^ERROR:\s*(?:LoadError:\s*)?" => "")
     m = match(Regex("\\Q" * basename(script) * "\\E:(\\d+)"), join(lines[i:end], "\n"))
     return (line = m === nothing ? nothing : parse(Int, m[1]), msg = join(filter(!isempty, msg), "\n"))
+end
+
+# A run's output with the folder's path taken out (as first_error does), the last ~20 kB of it.
+function run_text(text, script)
+    t = replace(String(text), "\r\n" => "\n", dirname(script) * "\\" => "", dirname(script) * "/" => "", homedir() => "~")
+    length(t) <= RUN_TEXT_MAX && return t
+    return "(the start is cut; the last $RUN_TEXT_MAX characters)\n" * last(t, RUN_TEXT_MAX)
 end
 
 # ---------- the findings for one question ----------
@@ -490,7 +519,15 @@ function check(root, item, defs; env = "", lectures = env, only = "", timeout = 
         "Not checked: the nine names could not be read from Lecture 1.2, Sec. 3.2. Names are kept as written."))
     dir = joinpath(items, item)
     script(q) = joinpath(dir, "$item-$(q.id).jl")
-    ran = run_all([script(q) for q in qs if isfile(script(q))], env, timeout)
+    scripts = [script(q) for q in qs if isfile(script(q))]
+    hashes = Dict(p => hash(read(p)) for p in scripts)
+    ran = run_all(scripts, env, timeout)
+    if !ran.noenv
+        at = Dates.format(Dates.now(), "HH:MM")
+        for (p, r) in ran.results
+            LAST_RUN[normpath(abspath(p))] = (at = at, text = run_text(r.text, p), ok = r.ok, timedout = r.timedout, hash = hashes[p])
+        end
+    end
     for q in qs
         stem = "$item-$(q.id)"
         s, matchf, notes = script(q), joinpath(dir, stem * "-match.json"), joinpath(dir, stem * ".md")
@@ -516,7 +553,8 @@ end
 The hook for the checks that need judgment, left to the Claude link: for a by-hand question,
 whether its work and checks are on the paper (754's mode match); for a computational question,
 whether the numbers it reports match what its script computes (754's item 9, scoped to
-computational questions). Until the link is built, each is "not run (needs the Claude link)".
+computational questions). Each is "not run (needs the assistant in the AI panel)" until the student asks
+the assistant (src/features/HomeworkJudge.jl).
 """
 function judgment_checks(root, item, defs; only = "", kwargs...)
     out = Finding[]

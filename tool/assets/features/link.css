@@ -1,2 +1,1 @@
-/* The link to Claude Code: Open Claude Code beside the AI line in the status bar (a .sbi button). */
-#c-claude { color: var(--frame-ink); cursor: pointer; }
+/* The link to Claude Code: its start is the AI panel's (panel.css); the status bar keeps the AI line (round 3, card 6). */

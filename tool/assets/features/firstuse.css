@@ -1,0 +1,7 @@
+/* First-use cards (assets/features/firstuse.js): a strip at the top of the page, in its flow, covering nothing. */
+#firstuse { flex: none; padding: 9px 16px 10px; background: #eef4fb; border-bottom: 1px solid #c7d6e8; color: var(--ink); font-size: 13px; line-height: 1.45; }
+#firstuse[hidden] { display: none; }
+#firstuse .fu-title { font-weight: 600; margin-bottom: 2px; }
+#firstuse .fu-text { margin: 2px 0; max-width: 980px; }
+#firstuse .fu-ok { margin-top: 6px; border: 1px solid #9db4d0; background: #fff; border-radius: 5px; padding: 3px 14px; font-size: 13px; cursor: pointer; }
+#firstuse .fu-ok:hover { background: #e3edf8; }

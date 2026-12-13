@@ -343,6 +343,57 @@ function clean_path(root, p)
     return join(parts, "/")
 end
 
+"""
+A named path that is well formed (relative, inside `root`, not git's own, not the whole folder) but
+not on disk: its parts with forward slashes, else nothing. The one a misplaced file is looked for under.
+"""
+function missing_path(root, p)
+    s = replace(strip(string(p)), '\\' => '/')
+    isempty(s) && return nothing
+    (startswith(s, "/") || occursin(r"^[A-Za-z]:", s)) && return nothing
+    parts = [x for x in split(s, '/') if !isempty(x) && x != "."]
+    isempty(parts) && return nothing
+    (any(==(".."), parts) || any(x -> lowercase(x) == ".git", parts)) && return nothing
+    ispath(joinpath(root, parts...)) && return nothing
+    return join(parts, "/")
+end
+
+"""
+    namesakes(root, rel) -> Vector{String}
+
+The files elsewhere under `root` (never under .git) with the same name as `rel`, as paths relative
+to `root` with forward slashes, sorted: where a file saved in the wrong folder would be.
+"""
+function namesakes(root, rel)
+    name = basename(rel)
+    out = String[]
+    seen = 0
+    for (dir, dirs, files) in walkdir(String(root))
+        filter!(d -> lowercase(d) != ".git", dirs)
+        seen += length(files) + length(dirs)
+        seen > 100_000 && break
+        name in files || continue
+        found = replace(relpath(joinpath(dir, name), root), '\\' => '/')
+        found == rel || push!(out, found)
+    end
+    return sort(out)
+end
+
+"Move `from` to `to` (relative to `root`): `git mv` when git tracks it, else a plain move. Returns whether it is done and whether git holds the old path (so its removal is committed too)."
+function move_file!(root, from, to, log)
+    tracked = run_git(root, "ls-files", "--error-unmatch", "--", from; log).code == 0
+    mkpath(dirname(joinpath(root, split(to, '/')...)))
+    if tracked
+        return (ok = run_git(root, "mv", "--", from, to; log).code == 0, tracked = true)
+    end
+    ok = try
+        mv(joinpath(root, split(from, '/')...), joinpath(root, split(to, '/')...)); true
+    catch
+        false
+    end
+    return (ok = ok, tracked = false)
+end
+
 "The `ls-tree -r` lines for one path at one ref: mode, type, object and path."
 function tree_entries(root, ref, p, log)
     r = run_git(root, "ls-tree", "-r", ref, "--", p; log)
@@ -369,7 +420,7 @@ default_message(rels) = (m = "Submit " * join(rels, ", "); length(m) > 72 ? firs
 
 """
     submit(root, paths; message = "")
-        -> (ok, kind, error, note, commit, committed, pushed, missing, paths, pulled, git)
+        -> (ok, kind, error, note, commit, committed, pushed, missing, paths, pulled, want, found, asked, message, git)
 
 Submit the named files or folders of the repository at `root` (paths relative to it):
 
@@ -384,31 +435,62 @@ Submit the named files or folders of the repository at `root` (paths relative to
 5. confirm each named path with `git ls-tree origin/<branch>` (`missing` lists any GitHub does not
    hold as HEAD does).
 
+A path that is not on disk is looked for by name elsewhere in the folder (never under .git). Exactly one
+namesake: nothing is changed and the result is `:misplaced` (`want`, `found`, and the paths `asked`);
+submit again with `move = true` and the file is moved there (`git mv` when tracked, else a plain move)
+and submitted. None, or several: refused as `:bad_path`, as before.
+
 `ok` only when the push landed and nothing is missing. Offline, the commit is still made, so the
 work and its time are kept, and the next Submit sends it (`committed`, not `pushed`). `pulled`
 lists what came in from GitHub on the way; `commit` is HEAD's id after it all.
 """
-function submit(root, paths; message::AbstractString = "")
+function submit(root, paths; message::AbstractString = "", move::Bool = false)
     locked() do
         log = IOBuffer()
         root = String(root)
         rels = String[]
         res(; ok = false, kind = :ok, error = "", note = "", commit = "", committed = false,
-            pushed = false, missing = String[], pulled = String[]) =
+            pushed = false, missing = String[], pulled = String[], want = "", found = "", asked = String[], said = "") =
             (ok = ok, kind = kind, error = error, note = note, commit = something(commit, ""),
              committed = committed, pushed = pushed, missing = missing, paths = rels, pulled = pulled,
-             git = String(take!(log)))
+             want = want, found = found, asked = asked, message = said, git = String(take!(log)))
         pre = preflight(root, log)
         pre.kind === :ok || return res(kind = pre.kind, error = words(pre.kind))
         br = pre.branch
 
-        bad = String[]
+        # A path that is not on disk: look for a file of that name elsewhere in the folder first. Exactly
+        # one namesake is offered (`:misplaced`, with `want` and `found`; submit again with `move = true`
+        # to move it there and submit); none, or several, is refused as a bad path.
+        bad, gone, offer = String[], String[], nothing
         for p in (paths isa AbstractString ? [paths] : paths)
             c = clean_path(root, p)
-            c === nothing ? push!(bad, isempty(strip(string(p))) ? "\"\"" : string(p)) :
-                            (c in rels || push!(rels, c))
+            if c === nothing
+                w = missing_path(root, p)
+                found = w === nothing ? String[] : namesakes(root, w)
+                if w !== nothing && length(found) == 1
+                    if move
+                        m = move_file!(root, found[1], w, log)
+                        if m.ok
+                            w in rels || push!(rels, w)
+                            m.tracked && push!(gone, found[1])
+                            continue
+                        end
+                    else
+                        offer = (want = w, found = found[1])
+                    end
+                end
+                push!(bad, isempty(strip(string(p))) ? "\"\"" : string(p))
+            else
+                c in rels || push!(rels, c)
+            end
         end
-        isempty(bad) || return res(kind = :bad_path, error = words(:bad_path; files = bad))
+        if !isempty(bad)
+            offer !== nothing && length(bad) == 1 &&
+                return res(kind = :misplaced, want = offer.want, found = offer.found, asked = String[string(p) for p in (paths isa AbstractString ? [paths] : paths)], said = String(message),
+                           error = "Not found at $(offer.want). A file of that name is at $(offer.found). Move it there and submit?")
+            return res(kind = :bad_path, error = words(:bad_path; files = bad))
+        end
+        stage = vcat(rels, gone)        # a tracked file that was moved: its old path's removal goes in the commit too
         isempty(rels) && return res(kind = :bad_path, error = "Nothing was named to submit.")
         named(f) = any(r -> f == r || startswith(f, r * "/"), rels)
 
@@ -428,7 +510,7 @@ function submit(root, paths; message::AbstractString = "")
         end
 
         # 2. Each named path on its own.
-        for p in rels
+        for p in rels                  # (a moved file's old path was staged by git mv already)
             a = run_git(root, "add", "--", p; log)
             if a.code != 0
                 k = occursin("index.lock", a.err) ? :busy : occursin("ignored", a.err) ? :ignored : :failed
@@ -438,9 +520,9 @@ function submit(root, paths; message::AbstractString = "")
 
         # 3. Only those paths go into the commit.
         committed = false
-        if run_git(root, "diff", "--cached", "--quiet", "--", rels...; log).code == 1
+        if run_git(root, "diff", "--cached", "--quiet", "--", stage...; log).code == 1
             msg = isempty(strip(message)) ? default_message(rels) : String(message)
-            c = run_git(root, "commit", "--quiet", "-m", msg, "--", rels...; log)
+            c = run_git(root, "commit", "--quiet", "-m", msg, "--", stage...; log)
             if c.code != 0
                 k = commit_kind(c.err)
                 return res(; kind = k, error = words(k), pulled)

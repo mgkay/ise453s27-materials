@@ -475,7 +475,7 @@ end
 
 # ---- sending ------------------------------------------------------------------------------------
 """
-    submit(root, id, q; also = String[], message = "")
+    submit(root, id, q; also = String[], message = "", record = nothing)
         -> Git.submit's result, plus (status, words, answer)
 
 Send question q's attempt: Git.submit with the attempt file, the photos of every question that has
@@ -485,7 +485,7 @@ script first, then by hand: its script and its hand photos, relative to root). T
 question has no real attempt (`NO_ATTEMPT`, `EMPTY_ATTEMPT`, `WRONG_HEADING`, `PHOTO_NOT_LINKED`,
 `NO_WORK_FOLDER`): an attempt that earns nothing is not worth a commit.
 """
-function submit(root, id, q; also = String[], message::AbstractString = "")
+function submit(root, id, q; also = String[], message::AbstractString = "", record = nothing)
     Git.locked() do
         root = String(root)
         st = status(root, id, q; fetch = false)
@@ -502,6 +502,9 @@ function submit(root, id, q; also = String[], message::AbstractString = "")
             append!(paths, ["study-guide/$f" for f in photos_for(root, id, k)])
         end
         append!(paths, [String(a) for a in also])
+        # The course log's line is written only now that the attempt is real, and goes with it:
+        # `record` gets the question numbers attempted so far (as strings) and returns the paths to send.
+        record === nothing || append!(paths, [String(a) for a in record(string.(real_attempts(isfile(p) ? read(p, String) : "")))])
         msg = isempty(strip(message)) ? "Study guide $id: question $n" : String(message)
         r = Git.submit(root, paths; message = msg)
         s = status_of(root, id, n, r.ok)

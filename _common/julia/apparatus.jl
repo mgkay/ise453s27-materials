@@ -1,4 +1,4 @@
-# Render-time apparatus helpers for the ISE 754 lecture meta-panels.
+# Render-time apparatus helpers for the lecture meta-panels.
 #
 # `logjam_fns` regenerates the "New Logjam functions used" panel from the
 # live docstrings on every render, so it can never fall out of date and
@@ -177,7 +177,7 @@ that is not a struct-form overload, as `docparams` reads) documents, so the sign
 line and the parameter list above it are about the same method. `first(methods(f))`
 when the docstring names no method.
 
-Why (ISE453-dev, 2026-11-30, under Logjam v0.3.2): this used to be `first(methods(f))`
+Why (2026-11-30, under Logjam v0.3.2): this used to be `first(methods(f))`
 alone, which is method-table order, not docstring order. While each export had one
 documented method the two agreed. v0.3.x documents a second method for `twoopt` and
 `ala`, and the rungs then printed `twoopt # (R, C)` under the parameters `r` and
@@ -277,7 +277,7 @@ function logjam_rung(name::Symbol, title::AbstractString;
     return nothing
 end
 
-# A SIGNATURE LINE WRAPS LIKE THE PARAMETERS ABOVE IT (ISE453-dev, 2026-11-30). Logjam
+# A SIGNATURE LINE WRAPS LIKE THE PARAMETERS ABOVE IT (2026-11-30). Logjam
 # v0.3.x gave `ala` nine keywords, and 2.3's rung line ran to 85 characters, past the
 # code column (check_code_fit). Break after a ", " at or before `width`, and indent each
 # continuation as a comment under the opening parenthesis, so it reads as one signature.
@@ -345,7 +345,7 @@ function _doc_bullets(body::AbstractString)
         s = replace(s, r"^-\s*" => "", "`" => "")      # bullet and code ticks
         # A Documenter cross-reference reads as the plain name in a comment: v0.3.x
         # docstrings write `[dists](@ref)`, which the rung printed as markup
-        # (ISE453-dev, 2026-11-30). Bold markers likewise, and a Markdown-escaped
+        # (2026-11-30). Bold markers likewise, and a Markdown-escaped
         # dollar: `minTLC`'s "(unit value, \$/ton)" printed its backslash (12/04, the
         # migration list's K13-1 note).
         s = replace(s, r"\[([^\]]+)\]\(@ref\)" => s"\1", "**" => "", "\\\$" => "\$")

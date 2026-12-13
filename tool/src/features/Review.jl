@@ -37,10 +37,15 @@ const RV = Dict(
     "heading.along" => "## Asked along the way",
     "heading.plant" => "## Planted-error rehearsal",
     "heading.bigidea" => "## Big-idea backstop",
+    # The after-phase (step 6b, docs/review.md): 754's own heading, written by review_after_record.
+    "heading.after" => "## Answered after the questions",
 )
 const RV_REASK = split("(no answer) | nothing | none | no | nope | n/a | na | - | ? | idk | skip | nothing to note | nothing in particular | nothing comes to my mind | i'm fine | im fine | i am fine | i'm good | im good | i am good | all good | no questions | im good to go | i'm good to go | i don't have any question yet", " | ")
 const RV_NOCHANGE = split("no change | no changes | no | none | nope | same | keep them | no, that's fine", " | ")
 const RV_CHECKS = ["Units", "Bounds", "Assumptions", "Prior", "Nudge", "Landmark", "Triangulate", "Balance", "Source"]
+# The nine names as the homework Check reads them, from Lecture 1.2, Sec. 3.2 (Homework.nine_checks);
+# RV_CHECKS is only the fallback for a lecture that cannot be read (docs/review.md, A4).
+rv_checks() = (n = try Homework.nine_checks(lecture_root()) catch; nothing end; n === nothing ? RV_CHECKS : n)
 const RV_VERDICTS = ["accept", "reject", "escalate"]
 const RV_FORM = "ISE 453 course dashboard, review form 1"
 
@@ -394,6 +399,17 @@ function rv_state(b::RvBrief, text)
     change = rv_sec(secs, RV["heading.change"])
     changed = change === nothing ? nothing : (l = findfirst(x -> startswith(x, "- "), change); l === nothing ? "" : change[l][3:end])
     talk = rv_talk(secs)
+    # The after-phase's entries (review_after_record): each `- asked for:` starts one, with its
+    # `places used:` and `said:`; the follow-up questions are kept for the log line.
+    asec = rv_sec(secs, RV["heading.after"])
+    entries = NamedTuple{(:asked_for, :places, :said),Tuple{String,String,String}}[]
+    for (k, v) in (asec === nothing ? Tuple{String,String}[] : rv_fields(asec))
+        k == "asked for" && push!(entries, (asked_for = v, places = "", said = ""))
+        isempty(entries) && continue
+        k == "places used" && (entries[end] = (asked_for = entries[end].asked_for, places = v, said = entries[end].said))
+        k == "said" && (entries[end] = (asked_for = entries[end].asked_for, places = entries[end].places, said = v))
+    end
+    after = (entries = entries, questions = rv_all(asec, "follow-up asked"))
     next = if isempty(run)
         "item:1"
     else
@@ -424,7 +440,7 @@ function rv_state(b::RvBrief, text)
             shown = shown === nothing ? nothing : [l[3:end] for l in shown if occursin(r"^- Q\d+:", l)],
             readback = rev === nothing ? nothing : (comfortable = rv_field(rev, "read back comfortable"), difficult = rv_field(rev, "read back difficult")),
             revised = rv_field(rev, "said"), change = changed, next = next,
-            started = rv_field(header, "started"), talk = talk,
+            started = rv_field(header, "started"), talk = talk, after = after,
             # the link is closed for the review from the talk's end on (754: items 2 to 5 measure
             # the student); a run written before the talk existed counts from item 2
             talk_over = talk.state != "open" || c.said !== nothing)
@@ -582,7 +598,7 @@ function rv_page(t, id)
     base = (ok = true, id = id, stem = L.stem, title = "$(L.id) $(L.short)", date = String(m.date), due = rv_due(m),
             status = st.status, release = st.release, file = (course_mode() ? "" : "work/") * rv_rel(L), text = text,
             submitted = rv_submitted(t, L, text), sent = isempty(text) ? false : rv_sent(t, L),
-            runs = length(rv_runs(text)[2]), brief = !isempty(bp), checks = RV_CHECKS,
+            runs = length(rv_runs(text)[2]), brief = !isempty(bp), checks = rv_checks(),
             prompts = (lead = RV["prompt.lead"], item2 = RV["prompt.item2"], item3 = RV["prompt.item3"],
                        reask = RV["prompt.reask"], item5 = RV["prompt.item5"], change = RV["prompt.change"]))
     isempty(bp) && return merge(base, (problems = String[], items = [], whatif = nothing, six = [], state = nothing))
@@ -604,7 +620,8 @@ function rv_page(t, id)
                         state = s === nothing ? nothing : merge(s, (next = sub ? "done" : s.next,)),
                         missed = s === nothing || s.shown === nothing ? String[] : rv_missed(b, s),
                         # the page closes the link while this run's talk is over (rv_state's talk_over)
-                        link_closed = s !== nothing && s.talk_over,
+                        # except in the after-phase (the change saved, not yet submitted: step 6b)
+                        link_closed = s !== nothing && s.talk_over && !(s.next == "submit" && !sub),
                         plant_made = s !== nothing && s.next == "talk" && rv_plant_get(t.root, L, text) !== nothing))
 end
 # For each of the six not answered right, the misunderstanding its key line targets (754's map),
@@ -683,7 +700,7 @@ route!("/api/review/predict", rv_step((t, x, body) -> begin
     rv_need(x, "item:$k")
     it = x.b.items[k]
     check = String(get(body, :check, ""))
-    check in RV_CHECKS || throw(RvRefuse("Name the check from the nine first."))
+    check in rv_checks() || throw(RvRefuse("Name the check from the nine first."))
     text = rv_text(body, :text)
     isempty(text) && throw(RvRefuse("Write the prediction first: what to expect, before the block runs."))
     add = (isempty(rv_last_run(x.text)) ? rv_run_header(x.b, x.L, x.text) : "") *
@@ -1002,7 +1019,7 @@ end))
 
 # 754's course-log block, written by the dashboard: the fields the next class is planned from;
 # then the six's timing (rv_timing_get's, for this run), which 754's fields leave as they are.
-function rv_log_record(x; timing = Dict{String,Any}())
+function rv_log_record(x; timing = Dict{String,Any}(), wants_covered = String[])
     s = x.s
     std(i) = i.again === nothing ? [i.said] : [i.said, i.again]
     stand(i) = something(i.again, i.said)
@@ -1014,14 +1031,14 @@ function rv_log_record(x; timing = Dict{String,Any}())
     tk = s.talk
     big = tk.big_idea
     return (activity = "review", lecture_id = x.id, started = something(s.started, ""), ended = rv_now(), turns = tk.turns,
-            questions = tk.questions, most_comfortable = std(s.comfortable), most_difficult = std(s.difficult),
-            not_understood = rv_nothing(stand(s.difficult)) ? String[] : [stand(s.difficult)], wants_covered = String[],
+            questions = vcat(tk.questions, s.after.questions), most_comfortable = std(s.comfortable), most_difficult = std(s.difficult),
+            not_understood = rv_nothing(stand(s.difficult)) ? String[] : [stand(s.difficult)], wants_covered = wants_covered,
             mc_answers = s.answers === nothing ? String[] : [s.answers[q.id] for q in x.b.questions],
             readback_reply = [something(s.revised, "")], review_feedback = s.change in ("nothing", "", nothing) ? String[] : [s.change],
             examples_verified = ex, big_idea_reached = big === nothing ? nothing : big.reached,
             big_idea_provenance = big === nothing ? nothing : big.provenance,
             planted_error_caught = tk.plant === nothing ? nothing : tk.plant.caught,
-            planted_error_example = tk.plant === nothing ? nothing : tk.plant.example, notes = tk.notes, tool = RV_FORM,
+            planted_error_example = tk.plant === nothing || tk.plant.example === nothing ? nothing : rv_short_label(String(tk.plant.example)), notes = tk.notes, tool = RV_FORM,
             six_shown = get(timing, "six_shown", nothing), six_saved = get(timing, "six_saved", nothing),
             six_revealed = get(timing, "revealed", nothing),
             six_timing = x.b.has_six ? rv_six_timing(x.b.questions, s.answers, timing) : [])
@@ -1048,12 +1065,15 @@ route!("/api/review/submit", rv_step((t, x, body) -> begin
     end
     w = rv_work(t)
     rv_scenario_remote!(t, w)
-    lf = rv_logfile(t)
-    # one line per run sent, so a Submit tried again after a failed push adds none
+    # one line per run sent, so a Submit tried again after a failed push adds none; the line goes
+    # through the course log (CourseLog.jl), which checks 754's required fields. The first of the
+    # two closing questions is the box at Submit; the second is item 3 (not_understood).
+    wants = courselog_list(get(get(something(body, (;)), :closing, (;)), :wants_covered, nothing))
     rv_logged(t, x.id) < length(rv_runs(x.text)[2]) &&
-        rv_append!(lf, JSON3.write(rv_log_record(x; timing = rv_timing_get(t.root, x.L, x.text))) * "\n")
-    g = Git.submit(w, [rv_rel(x.L), "activity-log.jsonl"]; message = "review $(x.id)")
-    git_log("Submit review $(x.id): $(rv_rel(x.L)), activity-log.jsonl", g.git)     # the work pages' git.log
+        course_log!(w, rv_log_record(x; timing = rv_timing_get(t.root, x.L, x.text), wants_covered = wants))
+    sent = vcat([rv_rel(x.L)], courselog_paths(w), courselog_profile(w))     # the profile (Profile.jl) goes with the log
+    g = Git.submit(w, sent; message = "review $(x.id)")
+    git_log("Submit review $(x.id): $(join(sent, ", "))", g.git)     # the work pages' git.log
     (git = (ok = g.ok, kind = string(g.kind), error = g.error, note = g.note, committed = g.committed, pushed = g.pushed, commit = g.commit),)
 end))
 
@@ -1064,8 +1084,9 @@ route!("/api/review/send", (t, req, body) -> begin
     L === nothing && return (ok = false, reason = "No lecture $id.")
     path = rv_file(t, L)
     (isfile(path) && rv_submitted(t, L, read(path, String))) || return (ok = false, reason = "Nothing submitted to send.")
-    g = Git.submit(rv_work(t), [rv_rel(L), "activity-log.jsonl"]; message = "review $id")
-    git_log("Send again review $id: $(rv_rel(L)), activity-log.jsonl", g.git)
+    sent = vcat([rv_rel(L)], courselog_paths(rv_work(t)), courselog_profile(rv_work(t)))
+    g = Git.submit(rv_work(t), sent; message = "review $id")
+    git_log("Send again review $id: $(join(sent, ", "))", g.git)
     return (ok = true, git = (ok = g.ok, kind = string(g.kind), error = g.error, note = g.note, committed = g.committed, pushed = g.pushed),
             review = rv_page(t, id))
 end)
@@ -1175,10 +1196,12 @@ function rv_talk_gate(tool, ctx, x)
 end
 # For review_state (LinkUI.jl) and the panel's guidance: the review at this place is past its talk,
 # or past its due time.
-function rv_link_closed(ctx::Link.Ctx)
+# `talk = true` asks for the talk's tools (review_state among them), which stay closed through the
+# after-phase; the panel and the page's link ask without it, and the after-phase is open to them.
+function rv_link_closed(ctx::Link.Ctx; talk::Bool = false)
     x = try rv_link_review(ctx, "review_state") catch; nothing end
     x isa AbstractDict && return get(x, "status", "") == "closed"
-    return x isa NamedTuple && x.s !== nothing && x.s.talk_over
+    return x isa NamedTuple && x.s !== nothing && x.s.talk_over && (talk || x.next != "submit")
 end
 
 # The brief as the talk reads it: all but its six questions and their key (and the staff's notes at
@@ -1218,6 +1241,47 @@ function lt_review_brief(ctx::Link.Ctx, args)
     a["parts"] = Any[["The big idea (the bold sentence of What the lecture is for)", isempty(a["big_idea"]) ? "(the brief names none)" : a["big_idea"]],
                      ["The review's examples, each heading as the file has it (review_plant takes one of these)", join(a["examples"], "\n")],
                      ["The brief (its six questions and their key withheld)", Link.capped(rv_teaching(x.b.text))]]
+    return a
+end
+
+# ---------- review_profile: one thing from the student's profile, only if the lecture needs it (754's Step 1b) ----------
+# The brief's `builds on:` line (line 6 or so of a brief that has one), with the lines it continues on:
+# the lectures this one depends on, and the concept in each.
+function rv_builds_on(text)
+    ls = rv_lines(text)
+    i = findfirst(l -> occursin(r"^\*\*builds on:\*\*"i, strip(l)), ls)
+    i === nothing && return ""
+    j = findnext(l -> isempty(strip(l)) || startswith(strip(l), "#"), ls, i + 1)
+    return String(strip(replace(join(ls[i:(j === nothing ? end : j - 1)], " "), r"^\s*\*\*builds on:\*\*\s*"i => "")))
+end
+
+function lt_review_profile(ctx::Link.Ctx, args)
+    x = rv_link_review(ctx, "review_profile")
+    x isa AbstractDict && return x
+    g = rv_talk_gate("review_profile", ctx, x)
+    g === nothing || return g
+    a = Link.base_answer("review_profile", ctx)
+    a["review"] = x.title
+    bo = rv_builds_on(x.b.text)
+    items = profile_open_items(rv_work_of(ctx.root))
+    ids = unique(String[m.match for m in eachmatch(r"\b\d+\.\d+\b", bo)])
+    # 754's rule: match on the lecture id, and only on the lecture id; several, the most recent.
+    hit = [i for i in items if i.lecture in ids]
+    sort!(hit; by = i -> i.day, rev = true)
+    a["builds_on"] = isempty(bo) ? nothing : bo
+    a["still_open"] = [Dict{String,Any}("lecture" => i.lecture, "day" => i.day, "text" => i.text) for i in items]
+    a["offer"] = isempty(hit) ? nothing : Dict{String,Any}("lecture" => hit[1].lecture, "day" => hit[1].day, "text" => hit[1].text)
+    if isempty(hit)
+        a["note"] = "Nothing in the profile's `Still open, in your words` came from a lecture the brief's `builds on:` line names " *
+                    "(or the profile, that section, or the line, is not there). Say nothing about the profile, and do not mention that it " *
+                    "was looked at: go straight to the first message."
+        a["parts"] = Any[["The brief's `builds on:` line", isempty(bo) ? "(the brief has none)" : bo]]
+    else
+        a["note"] = "One entry matches a lecture the brief's `builds on:` line names: `offer`, the most recent. Offer it once, in one sentence, " *
+                    "as the opening sentence of the first message, quoting the student's sentence verbatim, and let the student decline."
+        a["parts"] = Any[["The brief's `builds on:` line", bo],
+                         ["The student's sentence to offer (verbatim), from lecture $(hit[1].lecture), $(hit[1].day)", hit[1].text]]
+    end
     return a
 end
 
@@ -1421,6 +1485,13 @@ Link.register_tool!("review_brief",
     "sections (what the lecture is for, per-example checks, misconceptions to anticipate, student questions worth asking); " *
     "never the six questions or their key. Answers only at the review's talk step, at reach 3; \"closed\" once the talk is over.",
     Link.obj(Dict{String,Any}()), lt_review_brief; needs = 3)
+Link.register_tool!("review_profile",
+    "One thing from the student's profile, for the talk's opening sentence (754's Step 1b): the `Still open, in your words` " *
+    "section of work/profile.md (the student's own sentences about what was not understood, each with the lecture it came " *
+    "from), the brief's `builds on:` line, and the one entry that matches a lecture that line names, if any. Reads that " *
+    "section and no other part of the profile, and never the activity log. Answers only at the review's talk step, at reach 3; " *
+    "\"closed\" once the talk is over.",
+    Link.obj(Dict{String,Any}()), lt_review_profile; needs = 3)
 Link.register_tool!("review_plant",
     "The worked version for the planted-error rehearsal, made by the dashboard from the student's own run of one of the " *
     "review's examples with exactly one value changed: `value` as the run printed it (with `occurrence` when it is printed " *
@@ -1438,6 +1509,173 @@ Link.register_tool!("review_record",
     "the way`, the planted-error rehearsal, the big-idea backstop) and kept for the activity log. Call it once, after the " *
     "closing message; the page then opens item 2, and the dashboard answers \"closed\" for the review until it ends.",
     Link.obj(Dict{String,Any}("record" => RV_RECORD_SCHEMA), ["record"]), lt_review_record; needs = 3)
+
+# ---------- the after-phase (step 6b): review_after and review_after_record ----------
+# 754 stayed with the student after item 5: offer 1 (go through item 3 using the lecture), offer 2
+# (a missed question), a follow-up ("say none"), and `## Answered after the questions`. The panel
+# stays closed for items 2 to 5; it reopens once the change question is saved (`next == "submit"`)
+# and closes for good at Submit. The talk's own tools stay closed through it. 754's three sentences:
+const RV_OFFER1 = "If you want, I can now go through what you said you found most difficult, using the lecture."
+const RV_OFFER2 = "If you want, name any of the six you did not get right, and say whether you want to work it again yourself or have me walk you through it step by step."
+const RV_FOLLOWUP = "Before we finish: what follow-up question do you have about the lecture? If you have none, say none."
+
+# The after tools answer only in the after-phase: closed after Submit, and "Not yet" before the change
+# question is saved (the answer then carries no key letter, no place and no misunderstanding).
+function rv_after_gate(tool, ctx, x)
+    x.s !== nothing && x.s.talk_over && x.next == "submit" && return nothing
+    x.next == "done" && return Link.closed_answer(tool, ctx)
+    return Link.failure(tool, ctx, "Not yet: this opens once the student has saved the last question on the review page (what they would change about the review). " *
+                                   "Wait in the panel, and say nothing about the six or the lecture's examples until then.")
+end
+
+function lt_review_after(ctx::Link.Ctx, args)
+    x = rv_link_review(ctx, "review_after")
+    x isa AbstractDict && return x
+    g = rv_after_gate("review_after", ctx, x)
+    g === nothing || return g
+    s, b = x.s, x.b
+    standing = something(s.difficult.again, s.difficult.said, "")
+    nothing_ = rv_nothing(standing)
+    six = Any[]
+    missed = false
+    for q in b.questions
+        k = rv_key(b, q)
+        mine = get(something(s.answers, Dict{String,String}()), q.id, "(no answer)")
+        right = k !== nothing && mine == string(k)
+        n = get(b.targets, q.id, nothing)
+        row = Dict{String,Any}("question" => q.id, "student" => mine, "key" => k === nothing ? nothing : string(k), "right" => right,
+                               "place" => replace(get(b.cite, q.id, ""), r"\s*\(L\d+(-L?\d+)?\)" => ""))
+        if !right && k !== nothing
+            missed = true
+            n !== nothing && haskey(b.misc, n) && (row["misunderstanding"] = b.misc[n])
+        end
+        push!(six, row)
+    end
+    offers = String[]
+    nothing_ || push!(offers, RV_OFFER1)
+    missed && push!(offers, RV_OFFER2)
+    a = Link.base_answer("review_after", ctx)
+    a["review"] = x.title
+    a["most_difficult"] = standing
+    a["most_difficult_is_a_nothing_answer"] = nothing_
+    a["six"] = six
+    a["offers"] = offers
+    a["follow_up"] = RV_FOLLOWUP
+    a["recorded_so_far"] = length(s.after.entries)
+    a["note"] = "The key is no longer secret: the page showed it at the reveal. Say where in page words, never a line number. " *
+                (isempty(offers) ? "There is nothing to offer here (item 3 was a nothing-answer and none of the six was missed): go straight to the follow-up." :
+                                   "Make only the offers listed, in one turn, in these exact words.")
+    a["parts"] = Any[["The six, as the reveal showed them", join(["$(r["question"]): yours $(r["student"]), the key $(something(r["key"], "?")), $(isempty(r["place"]) ? "no place named" : r["place"])" *
+                                                                (haskey(r, "misunderstanding") ? " (checks for: $(r["misunderstanding"]))" : "") for r in six], "\n")],
+                     ["The brief (its six questions and their key left out; they are above)", Link.capped(rv_teaching(b.text))]]
+    return a
+end
+
+function rv_after_check(r)
+    af = rv_s(get(r, "asked_for", nothing))
+    af in ("yes", "follow-up") || return "`asked_for` is \"yes\" (an offer taken up) or \"follow-up\""
+    said = rv_s(get(r, "said", nothing))
+    isempty(said) && return "`said` is one sentence on what was answered"
+    places = rv_s(get(r, "places", nothing))
+    af == "yes" && isempty(places) && return "`places` names where in the lecture the answer pointed, in page words (the section, the example or the block)"
+    qs = get(r, "questions", nothing)
+    qs === nothing && (qs = Any[])
+    qs isa AbstractVector || return "`questions` is a list of the student's follow-up questions, verbatim (empty when none)"
+    out = String[]
+    for q in qs
+        q isa AbstractString || return "each of `questions` is a string, the student's own words"
+        isempty(rv_s(q)) || push!(out, rv_s(q))
+    end
+    return (asked_for = af, places = isempty(places) ? "(none)" : places, said = said, questions = out)
+end
+
+function lt_review_after_record(ctx::Link.Ctx, args)
+    x = rv_link_review(ctx, "review_after_record")
+    x isa AbstractDict && return x
+    g = rv_after_gate("review_after_record", ctx, x)
+    g === nothing || return g
+    r = get(args, "record", nothing)
+    r isa AbstractString && (r = try JSON3.read(r, Dict{String,Any}) catch; nothing end)
+    r isa AbstractDict || return Link.failure("review_after_record", ctx, "The record was not saved: give it as `record`, one JSON object.")
+    v = rv_after_check(r)
+    v isa AbstractString && return Link.failure("review_after_record", ctx, "The record was not saved: $v. Correct it and call review_after_record again.")
+    # the heading once, on the first call; later calls append under it (nothing else is written after it)
+    add = (x.s.after.entries |> isempty ? "\n$(RV["heading.after"])\n" : "") *
+          "- asked for: $(v.asked_for)\n- places used: $(v.places)\n- said: $(v.said)\n" * join(["- follow-up asked: $q\n" for q in v.questions])
+    rv_append!(x.path, add)
+    try
+        panel_post!("record", "The review's after-the-questions answer is saved."; who = "assistant",
+                    data = Dict{String,Any}("review" => x.id, "after" => true))
+    catch e
+        println("Review: the after record's panel entry: ", sprint(showerror, e))
+    end
+    a = Link.base_answer("review_after_record", ctx)
+    a["review"] = x.title
+    a["message"] = "Recorded in the review's file under \"Answered after the questions\". Call it again for each further part; Submit is on the page, and the dashboard answers \"closed\" from Submit on."
+    return a
+end
+
+Link.register_tool!("review_after",
+    "The review's after-the-questions step, once the student has saved the last question on the review page: their standing most-difficult answer, " *
+    "each of the six (their letter, the key's, its place in the lecture in page words, and for a missed one the misunderstanding it checks for), the brief's " *
+    "teaching sections, and which of 754's offers to make. Answers \"Not yet\" before that, with no key; \"closed\" after Submit. At reach 3, the review's place only.",
+    Link.obj(Dict{String,Any}()), lt_review_after; needs = 3)
+Link.register_tool!("review_after_record",
+    "Records one part of the after-the-questions step in the review's file (754's `## Answered after the questions`: asked for, places used, said), " *
+    "validated; the heading is written on the first call and later calls append under it. `questions` are the student's follow-up questions, verbatim, " *
+    "kept for the activity log. Answers only in the after-phase, at reach 3.",
+    Link.obj(Dict{String,Any}("record" => Dict("type" => "object", "description" =>
+        "asked_for (\"yes\" for an offer taken up, \"follow-up\" for the follow-up), places (where in the lecture, in page words), " *
+        "said (one sentence on what was answered), questions (the student's follow-up questions verbatim, possibly empty)")), ["record"]),
+    lt_review_after_record; needs = 3)
+
+const RV_AFTER_GUIDANCE = raw"""
+# The review, after the questions (ISE 453 course dashboard)
+
+This place is one lecture's pre-class review, after the student has answered every question on the
+page and the page has shown the six's answers. The page offers this step as optional: the student
+may go through the most difficult item or a missed question with you, using the lecture. Submit
+is on the page the whole time, and ends this step. Adapted from ISE 754's /review skill (v15).
+
+Call review_after first: it gives the student's most-difficult answer, each of the six with their
+letter, the key's letter, its place in the lecture and, for a missed one, the misunderstanding it
+checks for, the brief's teaching sections, and which offers to make. The key is no longer secret:
+the page showed it. The talk's own tools (review_brief, review_plant, review_record) stay closed.
+
+## What to say
+
+- **Open with the offers, in one turn, in these exact words.** Make only those review_after lists.
+  Offer 1 is skipped when the most-difficult answer was a nothing-answer; offer 2 is made only when
+  one of the six was missed. If nothing is listed, go straight to the follow-up.
+  - Offer 1: "If you want, I can now go through what you said you found most difficult, using the lecture."
+  - Offer 2: "If you want, name any of the six you did not get right, and say whether you want to work it again yourself or have me walk you through it step by step."
+  - If they say only "yes", ask once which question and which way.
+- **Answer from the lecture.** Say where, in page words (the section, the example, the block),
+  never a line number, and keep it short.
+- **A missed question they chose to work again:** they work it first. Give the place, help only by
+  narrowing, and explain once they have tried. **A question they chose to be walked through:** explain
+  at once, one step at a time, starting from the misunderstanding review_after names. Take at most
+  the first two they name; the rest are where the page pointed.
+- **A "no" to an offer:** leave it.
+- **Then the follow-up, once:** "Before we finish: what follow-up question do you have about the lecture? If you have none, say none."
+  Ask it in the reply that takes a decline, or after finishing what they took. "None" ends it,
+  with no re-ask and no comment.
+
+## Recording
+
+After each part, call review_after_record with `record`: asked_for ("yes" for an offer taken up,
+"follow-up" for the follow-up), places (where in the lecture, in page words), said (one sentence on
+what you answered), questions (the student's follow-up questions, verbatim; empty when none).
+The heading is written once, by the first call.
+
+Close in one line: Submit is on the page. Then panel_end.
+
+## The gate
+
+- Never suggest changing a saved answer: items 2, 3 and 5 are done.
+- Never re-run the examples.
+- Never state a result the page has not shown.
+"""
 
 # ---------- the panel's guidance at the review (panel_wait carries it; docs/panel-spec.md) ----------
 # Adapted from the review-panel check's prompt v2 (spikes/review-panel-check on sv-reviewtest),
@@ -1472,6 +1710,9 @@ The talk does three things, and only these:
 - review_state: the review's file as saved: each example's check, prediction, result (actual:)
   and verdict, and the what-if. Call it, and review_brief, before the first message: the
   student's own words are the material of every follow-up.
+- review_profile: one thing from the student's profile, for the first message's opening sentence
+  (below): the profile's "Still open, in your words" section and the brief's `builds on:` line, and
+  the one entry that matches. Call it before the first message too.
 - review_brief: the brief's teaching sections: what the lecture is for (its bold sentence is the
   big idea), the per-example material, misconceptions to anticipate, student questions worth
   asking. Never the six questions or their key.
@@ -1493,9 +1734,51 @@ answers show there once all six are saved, and do not answer, hint at or discuss
 Never ask, preview or paraphrase items 2 and 3. The brief's figures are the lecture's: never
 recompute them or improve on them.
 
+## One thing from the student's profile, only if today's lecture needs it
+
+Ported from ISE 754's /review skill, Step 1b. review_profile reads one section of the student's
+profile and nothing else: "Still open, in your words", which holds the student's own sentences about
+what was not understood, each tagged with the lecture it came from. It also gives the brief's
+`builds on:` line, which names the lectures this one depends on and the concept in each.
+
+Match on the lecture id, and only on the lecture id. If an entry in "Still open" came from a lecture
+the `builds on:` line names, that is a match. One match is enough; if there are several, take the most
+recent. review_profile has done the matching: `offer` is that entry, or null.
+
+If there is a match, offer it in one sentence, as the opening sentence of the first message, and let
+the student decline. Something close to:
+
+> "Before we start: after 2.1 you wrote that you weren't sure why the order mattered, and
+> today's examples lean on it. Want two minutes on that first, or go straight in?"
+
+Quote the student's sentence back verbatim. Do not paraphrase it, do not soften it, and do not
+diagnose it. It is the student's sentence; the whole value is that it is recognised. If the student
+says no, drop it completely and do not raise it again in the talk. The offer is made once. If the
+student says yes, it is the student's own question: answer it against the lecture, briefly, within the
+gate below, then go on.
+
+Say nothing at all in any of these cases: the profile does not exist (most students will not have one
+for a while: a missing profile is the normal case, not an error); the file exists but the section is
+absent or reads "nothing recorded"; the brief has no `builds on:` line; nothing in "Still open" came
+from a lecture the `builds on:` line names. Go straight to the first message without a word. A
+student who hears "I checked your profile and found nothing" has been told they are behind, which is
+the opposite of what this is for.
+
+| This does | This never does |
+|---|---|
+| read one named section of one file | read the activity log, or the rest of the profile |
+| match on a dependency the brief itself declares | infer a dependency, or judge from a pattern |
+| quote one sentence the student wrote | summarize what the student is bad at |
+| offer once, then drop it | carry it into later turns as a persona |
+
+An opening of "last time you struggled with Little's Law" is the failure to avoid. The difference here
+is that the concept is one today's lecture needs, it is in the student's own words, and it is an
+offer. Take away any of those three and this has become the thing the log is not for. The student's
+"Your own notes" section of the profile is theirs: never read it aloud, never act on it, never mention it.
+
 ## How the talk runs
 
-The first message, after reading the file and the brief: one or two sentences on what this is (a
+The first message, after reading the file, the brief and the profile: one or two sentences on what this is (a
 short talk about the predictions and verdicts just made, one exercise in checking a worked
 solution, then the page's next questions); that the student can stop the talk at any point to ask
 anything about the lecture, which is the point rather than an interruption; and one example of
@@ -1602,6 +1885,7 @@ function rv_panel_guidance(root, place)
     x = try rv_link_review(ctx, "panel_wait") catch; nothing end
     x isa NamedTuple || return "This review has no talk in the panel" * (x isa AbstractDict && haskey(x, "message") ? ": " * String(x["message"]) : ".")
     x.next == "talk" && return RV_GUIDANCE
+    (x.s !== nothing && x.s.talk_over && x.next == "submit") && return RV_AFTER_GUIDANCE
     (x.s !== nothing && x.s.talk_over) &&
         return "The review's talk is over: the dashboard answers \"closed\" for this review until it ends (items 2 to 5 measure the student). End the session."
     return "The review's talk opens once the student saves the what-if's verdict on the review page. Until then, wait (panel_wait) and say nothing about the review's examples."
@@ -1612,7 +1896,8 @@ end
 function rv_panel_closed(ctx::Link.Ctx, place)
     x = try rv_link_review(ctx, "panel_wait") catch; nothing end
     x isa AbstractDict && return get(x, "status", "") == "closed" ? "the review is past its due time" : nothing
-    return x isa NamedTuple && x.s !== nothing && x.s.talk_over ? "the review's talk is over" : nothing
+    # Closed through items 2 to 5 and after Submit; open only in the after-phase (next == "submit").
+    return x isa NamedTuple && x.s !== nothing && x.s.talk_over && x.next != "submit" ? "the review's talk is over" : nothing
 end
 panel_guidance!("review", rv_panel_guidance)
 panel_closed!("review", rv_panel_closed; ctx = true)

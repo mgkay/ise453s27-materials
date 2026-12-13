@@ -1,140 +1,32 @@
+# BASE CONFIGURATION, shared by both frames. The frames themselves are the two profiles:
+#   _quarto-notes.yml   the lecture notes (the default profile, set below): render list and
+#                       its exclusions, resources, _site, notes title and footer, post-render
+#   _quarto-course.yml  the course site's offering pages: _site-course, course title and
+#                       footer, no lecture sidebar
+# A bare `quarto render` and every single-file render read the notes profile. The course
+# frame is rendered only by `quarto render --profile course` (tools/publish.py does it).
+# Quarto merges objects key by key and CONCATENATES arrays, so the render and resources
+# lists are in the profiles and not here.
+profile:
+  default: notes
+
 project:
   type: website
-  output-dir: _site
-  render:
-    # NOTE: "*.qmd" matches recursively across ALL subdirs (not just root),
-    # so archive/ and experimental decks get pulled in unless excluded below.
-    - "*.qmd"
-    - "[0-9]-*/[0-9]-???*-[0-9].qmd"   # lecture files only: N-xxxx-M.qmd
-    - "!archive/**"                    # never publish archived/pilot decks
-    - "!**/LLM-intro-ideas/**"         # WIP LLM deck: not part of the site
-    # Both found LIVE and publicly reachable on 2026-08-08, excluded at the instructor's
-    # call. Neither was linked from anywhere, which is exactly why they went unnoticed:
-    # nothing in the sidebar or on a landing page pointed at them, so only a direct URL or
-    # a search engine would reach them. The `*.qmd` glob is RECURSIVE, so a WIP folder is
-    # published unless it is named here.
-    - "!wip-llm-lecture/**"            # WIP LLM lecture: drafting, not student-facing
-    # CONFERENCE TALK WORKING MATERIAL, not course content. talks/ holds the sourcing,
-    # drafts and figure scripts for the instructor's half of a talk whose deck lives in
-    # the private staff repo. Excluded from `render` here and from `resources` below, and
-    # the two must move together -- the same pairing every exclusion in this file needs.
-    # Here it binds from day one rather than when a .qmd appears: a lone figure script
-    # would publish through the `**/*.jl` resources glob with no .qmd in the folder.
-    - "!talks/**"
-    - "!style-demo.qmd"                # formatting reference for authoring, not a page
-    # A WITHHELD lecture needs a negative glob here and its twin under `resources`; none
-    # is withheld today (3.3's came out 2026-09-27). The full five-part rule and the
-    # restore recipe: tools/withheld.py
-    # HANDOUT SOURCES ARE NOT SITE CONTENT, and this one carries real risk. handouts/
-    # holds homework and project statements AND THEIR SOLUTION KEYS side by side, because
-    # a key belongs next to the problem it answers. The public site must never see either:
-    # statements reach students through the PRIVATE NC State handouts repository, and keys
-    # reach nobody. Excluded from `render` here and from `resources` below, and the two
-    # must move together -- dropping a folder from `render` alone still publishes every
-    # .jl beside it, which is exactly the xor.jl leak found on 2026-08-08.
-    - "!handouts/**"
-    # A SUBAGENT WORKTREE lives under .claude/worktrees/, inside this tree, and is a
-    # whole copy of the repository. Found 2026-10-14: every render, full or single-page,
-    # copied 29 of its files into _site/.claude, and check_course refused the deploy.
-    # Excluded here and from `resources` below, the two moving together.
-    - "!.claude/**"
-    # DESIGN AND PLANNING DOCUMENTS ARE NOT SITE CONTENT. docs/ holds no .qmd today, so
-    # this binds the moment one appears; its twin under `resources` is the one that
-    # binds now. Found 2026-11-05: a plan's companion script,
-    # docs/plans/model-relations-example-2026-11-05.jl, published through `**/*.jl` on
-    # every render, and check_course refused the commit and the deploy.
-    - "!docs/**"
-    # A RETIRED LECTURE (2026-12-07, card l27-renumber): old 2.6, Logistics Network Design,
-    # merged into 2.5 as its Secs. 9 to 12, and its sidebar row is gone (2-loc-7 is 2.6
-    # now). The file stays as the record the merge imported from; this glob and its twin
-    # under `resources` keep it and its companions off the site.
-    - "!2-location/2-loc-6.qmd"
-  resources:
-    - "**/*.jl"
-    - "**/data/**"
-    # A lecture's recap, the student-facing page after its debrief, written beside
-    # the lecture by tools/publish_recap.py with the students' own words replaced.
-    # Linked from the lecture page as "recap" (instructor, 2026-10-08). A plain .html, so
-    # it reaches _site as a resource rather than through the render.
-    - "**/*.recap.html"
-    - "!tools/**"   # pipeline working data (tools/data/ranges.tsv, etc.) is not
-                    # site content -- keep it out of the published _site
-    # The render-side !archive/** negation does NOT apply to resources: the
-    # positive globs above were copying archive .jl/data (incl. F24 exam
-    # helpers) into _site. Keep every non-lecture tree out explicitly.
-    - "!archive/**"
-    - "!wip-llm-lecture/**"    # MUST mirror the render-side exclusion above: a draft
-                               # dropped from `render` still publishes every .jl and data
-                               # file beside it unless it is dropped from `resources` too
-    - "!talks/**"              # MUST mirror the render-side exclusion above. A figure
-                               # script under talks/ publishes through `**/*.jl` even
-                               # when the folder holds no .qmd at all
-    - "!handouts/**"           # MUST mirror the render-side exclusion above. Homework and
-                               # project statements AND SOLUTION KEYS live here; `**/*.jl`
-                               # above would otherwise publish every starter and every key.
-    - "!**/source/**"          # per-lecture source/ staging + figure scripts
-    - "!**/_*.jl"              # _staging-* companions and other _-prefixed dev .jl
-    - "!**/.ipynb_checkpoints/**"
-    - "!.claude/**"            # MUST mirror the render-side exclusion above: a subagent
-                               # worktree under .claude/worktrees/ is a whole repository
-    - "!docs/**"               # MUST mirror the render-side exclusion above: a plan's
-                               # script publishes through `**/*.jl` with no .qmd beside it
-    - "!2-location/2-loc-6.jl"         # MUST mirror the retired 2-loc-6 render exclusion
-    - "!2-location/2-loc-6.student.jl" # above, or its companions publish without a page
-  post-render:
-    # Resolve cross-lecture {{< xref lec anchor >}} references against the
-    # rendered site: fills in the displayed number and the correct relative
-    # href, and degrades not-yet-rendered targets to a visible "(forthcoming)".
-    - python tools/build_xref_index.py
-    # Remove 404.html's root-absolute /site_libs/ references. Correct on a user site,
-    # broken on a project site (they resolve outside /ise754f26/ and /ise754/), and one
-    # render serves both, so site-url cannot fix it. See the script's header.
-    - python tools/strip_404_assets.py
 
 website:
-  title: "ISE 754: Logistics Engineering"
-  # Provenance on EVERY page, which matters most on the lecture pages rather than least:
-  # a lecture URL is what gets linked, bookmarked and cited, so it is more likely to be a
-  # reader's first contact with the course than the landing page is. Landing cold on one
-  # of them, a reader could not otherwise tell what the course is, who teaches it, which
-  # institution stands behind it, or which offering they are reading.
-  #
-  # KEEP THE EDITION LINE IN STEP WITH tools/site_identity.py AT SEMESTER ROLL. It is
-  # repeated here because Quarto's footer is configuration rather than generated output;
-  # tools/check_course.py fails the push if the two disagree, so the drift is caught
-  # rather than merely discouraged.
-  # ONE line. Provenance has to be on every page, but it is not the content, and three
-  # lines of it took more of the page than the thing it was attributing. The detail sits
-  # behind the links: the name resolves to the faculty page, the abbreviation to the
-  # department. The masthead no longer repeats any of this.
-  page-footer:
-    center: |
-      **ISE 754: Logistics Engineering** &middot; Fall 2026 &middot; [Michael G. Kay](https://ise.ncsu.edu/people/kay/) &middot; [kay@ncsu.edu](mailto:kay@ncsu.edu) &middot; [NC State ISE](https://ise.ncsu.edu/)
+  # THE SHARED LOGO (his note of 12/09: one mark on the notes, the course site, the
+  # dashboard and the video channel). Every size is drawn from his Visio master by
+  # tools/make_logo.py into _common/images/logo/.
+  favicon: "_common/images/logo/favicon.ico"
   sidebar:
-    title: "ISE 754:<br>Logistics Engineering"
-    logo: "_common/images/LogjamLogo.png"
+    logo: "_common/images/logo/logo-324.png"
     style: docked
     contents:
-      # Not a lecture. It sits above the topic sections so it is reachable from
-      # every lecture page. tools/build_schedule.py's registry parser requires a
-      # `N-topic/N-xxx-N.qmd` href, so this entry is invisible to it; check_course.py
-      # does read it, and its `title:` must stay "Schedule" to satisfy TITLE SYNC.
-      # ABSOLUTE, and it has to be. The schedule is semester-bound and from 2026-08-15 is
-      # published to the course home ONLY, so a relative `schedule.qmd` here resolves to
-      # ise754f26/schedule.html and 404s on EVERY lecture page of the edition site. Keep
-      # this in step with site_identity.COURSE_HOME_URL; check_course.py compares them.
-      - text: "Schedule"
-        href: https://mgkay.github.io/ise754/schedule.html
-      # Models is durable course content on THIS site, so it is relative and is archived
-      # with the lectures. That matters more than it looks (instructor, 2026-08-15): an
-      # archived edition cannot lean on the course home, because by then the home fronts a
-      # different offering whose model format may have changed. A reader of a 2026 lecture
-      # needs the 2026 form, and this link is what guarantees they get it.
-      # The FULL name here and on the page itself; only the course home's link row uses
-      # the short "Models" (instructor, 2026-08-15). check_course's TITLE SYNC holds this
-      # text and the page's `title:` together, so the two cannot drift apart.
-      - text: "Model Format Reference"
-        href: model-reference.qmd
+      # NO SCHEDULE ENTRY, and no link to the course site (his ruling of 12/09, notes-frame:
+      # notes pages carry only the notes' frame). The schedule belongs to the course frame;
+      # tools/check_course.py fails if a Schedule entry or a course-site link appears here.
+      # THE MODEL FORMAT REFERENCE IS NO LONGER THE FIRST ENTRY: since 12/09 it is Appendix A,
+      # at the end of the contents (see "Appendices" below).
       - section: "1. Introduction"
         contents:
           - text: "1.1: Modeling"
@@ -226,8 +118,44 @@ website:
             href: 6-inventory/6-inv-4.qmd
           - text: "6.4: Production System Design"
             href: 6-inventory/6-inv-3.qmd
-      # NO REFERENCES ENTRY HERE, and its absence is the decision (instructor,
-      # 2026-09-06). It was added on 09-05 as a sidebar row pointing at a standalone
+      # THE APPENDICES (his note of 12/09, in the modmap session): the Model Format Reference
+      # and the Model Map are "appendices in the lecture note so it's basically owned by the
+      # lecture notes and not the course", at the end of the contents. A then B, each page's
+      # `title:` carrying its letter as a lecture's carries its number, so TITLE SYNC holds
+      # the two together. The notes home strips the letter for its rows (build_landing.py
+      # APPENDICES), and build_xref_index reads only "T.L" labels, so neither is a lecture.
+      # model-reference.html keeps its file name. Moved here from the top of the contents in
+      # the commit before the full render, since a sidebar change stales every page.
+      # Both are durable course content on THIS site, so they are relative and are archived
+      # with the lectures. That matters more than it looks (instructor, 2026-08-15): an
+      # archived edition cannot lean on the course home, because by then the home fronts a
+      # different offering whose model format may have changed. A reader of a 2026 lecture
+      # needs the 2026 form, and this link is what guarantees they get it.
+      - section: "Appendices"
+        contents:
+          - text: "A: Model Format Reference"
+            href: model-reference.qmd
+          - text: "B: Model Map"
+            href: model-map.qmd
+          # C, Reading Julia (his ruling of 12/10, round 11, nh-appc), and D, The Julia
+          # Environment (his note of 12/10), joined this list on 12/11 with the pages' redraw
+          # after the full render of his word that day: an entry stales all 24 lecture pages,
+          # and the pre-push check_course refuses that drift.
+          - text: "C: Reading Julia"
+            href: reading-julia.qmd
+          - text: "D: The Julia Environment"
+            href: julia-environment.qmd
+      # A REFERENCES ENTRY JOINED WITH C AND D (his note of 12/10: "the left side panel does
+      # not include the appendices C and D and the references"), top level after Appendices,
+      # the order of the notes home. It points INTO the notes home's own References section,
+      # so the 09-06 decision below still holds where it bound: the references stay a section
+      # of the page that lists the lectures, and no standalone page returns. What 09-06
+      # refused was a row that took him off that page.
+      - text: "References"
+        href: lectures.qmd#references
+      #
+      # Until 12/10 there was NO REFERENCES ENTRY HERE (instructor, 2026-09-06). It was
+      # added on 09-05 as a sidebar row pointing at a standalone
       # `references.qmd`, which was wrong twice: he had asked for a top-level bullet on
       # the LECTURE PAGE, which carries `sidebar: false` and so never showed it -- and
       # when the link was finally found, it took him off that page: "The idea is to have
@@ -235,11 +163,10 @@ website:
       # back up again."
       #
       # The references are now a SECTION of the generated `lectures.qmd`, inlined from
-      # `_references.md` by `tools/build_landing.py`. A sidebar row here would have to
-      # point either at a page that no longer exists or at `lectures.html#references`,
-      # and the edition deploy RENAMES lectures.html to index.html, so that href is
-      # correct in the dev render and a 404 on the published site. Every lecture page
-      # already reaches the lecture page through its header, which is the route.
+      # `_references.md` by `tools/build_landing.py`. Since 12/09 that page renders as
+      # the notes edition's `index.html` (its `output-file`), so a sidebar row would point
+      # at `index.html#references`. Every lecture page already reaches the notes home
+      # through the sidebar's logo and title, which is the route.
 
 format:
   revealjs:
@@ -349,9 +276,16 @@ filters:
 # Julia can load/write cached pkgimages again — the `--pkgimages=no`
 # exeflag workaround has been removed for fast precompiled renders. If a
 # render ever hits the 0xc0e90002 "Bad Image" block on another machine
-# (an unconfirmed enterprise-WDAC case), restore:
-#   julia:
-#     exeflags: ["--pkgimages=no"]
+# (an unconfirmed enterprise-WDAC case), add "--pkgimages=no" to the
+# exeflags below, after the version.
+#
+# THE JULIA VERSION (2026-12-10, his word: "the most recent stable Julia release"). "+1.13.5"
+# is juliaup's channel selector, so every worker runs 1.13.5 on any machine that has it and
+# fails loudly on one that does not, rather than rendering under that machine's default.
+# Measured 12/10: a probe rendered with it from outside the repository printed 1.13.5. It moves
+# with Manifest.toml's julia_version and nowhere else (docs/julia-workflow.md Sec. 6a).
+julia:
+  exeflags: ["+1.13.5"]
 
 execute:
   # freeze ON, BEHIND A GUARD (2026-10-15; it was off from 2026-06-06). Quarto 1.8.27,

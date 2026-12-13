@@ -56,9 +56,12 @@ function do_run(src, path, first, last, fresh, blockspath)
     shown, err = reenable_sigint() do
         Kit.steps(src, path, mod; range = range, blocks = blocksof(blockspath))
     end
-    return (steps = shown, error = err, outputs = copy(Kit.OUTPUTS),
+    # The values a `#! results:` header names, after a whole fresh run (the Live view's; nothing without the line).
+    res = fresh && first == 0 ? Base.invokelatest(Kit.results, mod, src) : nothing
+    base = (steps = shown, error = err, outputs = copy(Kit.OUTPUTS),
             vars = Base.invokelatest(Kit.variables, mod), seconds = round(time() - t0; digits = 2),
             first = first, last = last, fresh = fresh)
+    return res === nothing ? base : merge(base, (results = res,))
 end
 
 function do_eval(code, src, blockspath)

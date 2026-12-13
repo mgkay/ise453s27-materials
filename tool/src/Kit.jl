@@ -43,6 +43,49 @@ function header(src::AbstractString)
     return opts
 end
 
+"""
+    results_names(src) -> [name]
+
+The names a script's `#! results: a, b` header line lists, in order and without repeats; empty when
+the line is absent. A name is a plain Julia name; anything else in the list is dropped.
+"""
+function results_names(src::AbstractString)
+    out = String[]
+    for n in split(get(header(src), "results", ""), ',')
+        n = String(strip(n))
+        occursin(r"^[A-Za-z_][A-Za-z0-9_!]*$", n) && !(n in out) && push!(out, n)
+    end
+    return out
+end
+
+"A results value: a finite number stays a number, anything else becomes a short string."
+function result_value(v)
+    if v isa Real && !(v isa Bool) && isfinite(v)
+        v isa Integer && return typemin(Int) <= v <= typemax(Int) ? Int(v) : Float64(v)
+        return Float64(v)
+    end
+    s = v isa AbstractString ? String(v) : try sprint(show, v; context = IOContext(devnull, :compact => true, :limit => true)) catch; "(cannot be shown)" end
+    s = replace(s, '\n' => ' ')
+    return length(s) > 40 ? first(s, 37) * "..." : s
+end
+
+"""
+    results(mod, src) -> nothing | (values, missing)
+
+After a run in `mod`: the values of the names `src`'s `#! results:` line lists (`nothing` when there is
+no such line). A name the script never defined is in `missing`, not in `values`.
+"""
+function results(mod::Module, src::AbstractString)
+    names = results_names(src)
+    isempty(names) && return nothing
+    vals, miss = Dict{String,Any}(), String[]
+    for n in names
+        s = Symbol(n)
+        isdefined(mod, s) ? (vals[n] = result_value(getfield(mod, s))) : push!(miss, n)
+    end
+    return (values = vals, missing = miss)
+end
+
 const CELL = r"^##(?!#)\s?(.*)$"
 
 """

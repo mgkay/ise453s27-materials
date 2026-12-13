@@ -65,7 +65,7 @@ function pt_propose(ctx::Link.Ctx, args)
     p = PANEL[]
     id = (p.nprop += 1)
     prop = Dict{String,Any}("id" => id, "rel" => s.rel, "old" => old, "new" => new, "why" => String(why), "line" => line,
-                            "state" => "pending")
+                            "state" => "pending", "predict" => s.reach.level == 4)   # level 4: Accept waits for the student's prediction (12/12)
     p.proposals[id] = prop
     panel_post!("proposal", String(why); who = "assistant", data = prop)
     a = Link.base_answer("propose_edit", ctx, s.reach)
@@ -81,7 +81,7 @@ Link.register_tool!("propose_edit",
     "applies it if the student accepts, and panel_wait returns the choice. `old_text` is the exact text to replace (copied " *
     "from read_script without the line numbers; it must occur once; empty adds `new_text` at the end), `new_text` its " *
     "replacement, `why` one line for the student. `path` names the script (leave it out for the open one). Refused where " *
-    "the AI reach is below 4 (propose changes).",
+    "the AI reach is below 4 (proposes changes).",
     Link.obj(Dict{String,Any}(
         "old_text" => Dict("type" => "string", "description" => "The exact lines to replace, as the script has them; empty to add at the end."),
         "new_text" => Dict("type" => "string", "description" => "What replaces them."),
@@ -99,13 +99,19 @@ route!("/api/panel/decide", (t, req, body) -> begin
     prop["state"] == "pending" || return (ok = false, reason = "Change $id was $(prop["state"]) already.")
     d = lstr(get(body, :decision, ""))
     d in ("accepted", "rejected") || return (ok = false, reason = "A choice is accepted or rejected.")
+    predict = strip(lstr(get(body, :prediction, "")))
+    # Level 4 defines the student predicting a change's effect before accepting it (his ruling of
+    # 12/12, card 5): the page keeps Accept off until it is written, and the server refuses too.
+    d == "accepted" && get(prop, "predict", false) === true && (length(predict) < 4 || lowercase(predict) in WB_PLACEHOLDERS) &&
+        return (ok = false, reason = "Write what you expect the change to do when the script runs, then Accept.")
     prop["state"] = d
     note = strip(lstr(get(body, :note, "")))
     text = d == "accepted" ?
         "The student accepted change $id to $(prop["rel"]) (line $(prop["line"])); the dashboard applied it and saved the script." :
         "The student rejected change $id to $(prop["rel"]) (line $(prop["line"])); the script is as it was."
     isempty(note) || (text *= " The student's words: " * note)
-    n = panel_post!("decision", text; data = Dict{String,Any}("id" => id, "decision" => d, "rel" => prop["rel"]))
+    isempty(predict) || (text *= " The student predicted: " * predict)
+    n = panel_post!("decision", text; data = Dict{String,Any}("id" => id, "decision" => d, "rel" => prop["rel"], "prediction" => predict))
     return (ok = true, n = n)
 end)
 
@@ -116,6 +122,57 @@ function panel_cells(src)
     heads = [(k, strip(String(m[1]))) for (k, m) in ((k, match(PANEL_CELL, l)) for (k, l) in enumerate(ls)) if m !== nothing]
     return [(title = h[2], first = h[1], last = i < length(heads) ? heads[i+1][1] - 1 : length(ls)) for (i, h) in enumerate(heads)]
 end
+
+# ---------- the figures of a script's latest run (his ruling of 12/12, card 3) ----------
+# Kept by the dashboard each time the student runs a script, Submit runs it, or run_script does:
+# the latest run's figures, as the PNGs the Output tab shows. see_figures hands them to the
+# assistant at reach 4 and up; below that the assistant never sees a picture.
+const LAST_FIGURES = Dict{String,NamedTuple}()
+push!(SCENARIO_RESET, (t, run) -> empty!(LAST_FIGURES))
+function record_figures!(path, result; full = true)
+    figs = [(line = get(o, :line, 0), size = String(get(o, :size, "")), png = String(get(o, :png, "")))
+            for o in get(result, :outputs, []) if get(o, :kind, "") == "plot"]
+    (full || !isempty(figs)) && (LAST_FIGURES[Link.pathkey(path)] = (at = Dates.format(now(), "HH:MM:SS"), figs = figs))
+    return length(figs)
+end
+
+const SEE_MAX = 4
+function pt_see(ctx::Link.Ctx, args)
+    s = panel_script(ctx, "see_figures", lstr(get(args, "path", "")))
+    s isa Dict && return s
+    a = Link.base_answer("see_figures", ctx, s.reach)
+    a["path"] = s.rel
+    last = get(LAST_FIGURES, Link.pathkey(s.path), nothing)
+    if last === nothing
+        a["note"] = "No run of $(s.rel) yet in this dashboard session." *
+                    (s.reach.level >= 5 ? " Run it with run_script, then ask again." : " Ask the student to run it (F5), then ask again.")
+        a["parts"] = Any[]
+        return a
+    end
+    isempty(last.figs) && (a["note"] = "The latest run of $(s.rel) (at $(last.at)) drew no figure."; a["parts"] = Any[]; return a)
+    want = Int[]
+    w = get(args, "which", nothing)
+    for x in (w isa AbstractVector ? w : w === nothing ? [] : [w])
+        k = intarg(x)
+        k !== nothing && 1 <= k <= length(last.figs) && !(k in want) && push!(want, k)
+    end
+    isempty(want) && (want = collect(1:length(last.figs)))
+    shown = want[1:min(end, SEE_MAX)]
+    a["note"] = "the latest run of $(s.rel), at $(last.at): $(length(last.figs)) figure(s)" *
+                (length(want) > SEE_MAX ? "; the first $SEE_MAX of the ones asked for are attached (use `which` for the rest)" : "")
+    a["parts"] = Any[["Figures attached, in this order", join(["figure $k: drawn by line $(last.figs[k].line), $(last.figs[k].size)" for k in shown], "\n")]]
+    a["images"] = [last.figs[k].png for k in shown]
+    return a
+end
+Link.register_tool!("see_figures",
+    "The figures of a script's latest run, as pictures: what the student sees in the dashboard's Output tab. `path` names " *
+    "the script (leave it out for the open one); `which` lists figure numbers (at most 4 are attached per call). Read " *
+    "only what the student's own latest run drew; it runs nothing. Refused where the AI reach is below 4 (proposes changes).",
+    Link.obj(Dict{String,Any}(
+        "path" => Dict("type" => "string", "description" => "A script's path under the student's course folder; leave it out for the open script."),
+        "which" => Dict("type" => "array", "items" => Dict("type" => "integer"), "description" => "Figure numbers, from 1; leave it out for all (at most 4).")),
+        String[]),
+    pt_see; needs = 4)
 
 function pt_run(ctx::Link.Ctx, args)
     s = panel_script(ctx, "run_script", lstr(get(args, "path", "")))
@@ -141,6 +198,7 @@ function pt_run(ctx::Link.Ctx, args)
     e = Link.errinfo(get(res, :error, nothing))
     steps = get(res, :steps, Any[])
     outs = get(res, :outputs, Any[])
+    record_figures!(s.path, res; full = first == 0)
     secs = get(res, :seconds, nothing)
     a = Link.base_answer("run_script", ctx, s.reach)
     a["path"] = s.rel
@@ -160,7 +218,8 @@ function pt_run(ctx::Link.Ctx, args)
     end
     nt = count(o -> get(o, :kind, "") == "table", outs)
     nf = count(o -> get(o, :kind, "") == "plot", outs)
-    (nt + nf) > 0 && push!(parts, ["Tables and figures", "$nt table(s) and $nf figure(s); the student sees them on running the script in the dashboard."])
+    (nt + nf) > 0 && push!(parts, ["Tables and figures", "$nt table(s) and $nf figure(s); the student sees them on running the script in the dashboard." *
+                                          (nf > 0 ? " see_figures shows them to you." : "")])
     a["parts"] = parts
     panel_post!("ran", "Ran $(s.rel) ($what): " * (e === nothing ? "no error" : "an error at line $(e.line)") *
                 (secs === nothing ? "." : ", $(secs) s."); who = "assistant",
@@ -213,8 +272,11 @@ end)
 Link.register_method!("ise453/panel", (ctx, params) -> begin
     p = PANEL[]
     st, words = panel_status(ctx)
-    # "open" for the Stop hook: open to the assistant here (not off, nor closed by the place's feature).
-    return Dict{String,Any}("open" => p.open && st != "off", "state" => st, "words" => words, "ended" => p.ended,
+    # "open" for the Stop hook: open to the assistant here, AI off included, where the assistant
+    # pauses (round 3, card 1); not when the activity or the place's feature has closed the talk,
+    # nor when the panel has been quiet past the idle limit (Panel.jl's panel_idle_why).
+    return Dict{String,Any}("open" => isempty(panel_closed_why(ctx; passing = true)) && isempty(panel_idle_why(p)),
+                            "state" => st, "words" => words, "ended" => p.ended,
                             "waiting" => !isempty(p.waits), "reach" => ctx.reach.level,
                             "since_return" => p.last_return > 0 ? round(Int, time() - p.last_return) : -1,
                             "since_call" => p.last_call > 0 ? round(Int, time() - p.last_call) : -1)

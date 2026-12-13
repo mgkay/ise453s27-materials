@@ -36,10 +36,6 @@
    "label": "Fig. 9",
    "word": "Fig."
   },
-  "fig-course-map": {
-   "label": "Fig. 10",
-   "word": "Fig."
-  },
   "tbl-truck-param": {
    "label": "Table 1",
    "word": "Table"
@@ -1305,10 +1301,6 @@
   "tbl-gdp": {
    "label": "Table 3",
    "word": "Table"
-  },
-  "example-8": {
-   "label": "Ex. 8",
-   "word": "Ex."
   },
   "example-7": {
    "label": "Ex. 7",
@@ -3214,10 +3206,6 @@
    "label": "Ex. 1",
    "word": "Ex."
   },
-  "example-5": {
-   "label": "Ex. 5",
-   "word": "Ex."
-  },
   "example-4": {
    "label": "Ex. 4",
    "word": "Ex."
@@ -3234,10 +3222,6 @@
    "label": "Ex. 1(c)",
    "word": "Ex."
   },
-  "example-6-d": {
-   "label": "Ex. 6(d)",
-   "word": "Ex."
-  },
   "example-5-d": {
    "label": "Ex. 5(d)",
    "word": "Ex."
@@ -3248,10 +3232,6 @@
   },
   "example-2-a": {
    "label": "Ex. 2(a)",
-   "word": "Ex."
-  },
-  "example-8": {
-   "label": "Ex. 8",
    "word": "Ex."
   },
   "example-6": {
@@ -3290,6 +3270,10 @@
    "label": "Ex. 4(b)",
    "word": "Ex."
   },
+  "example-5": {
+   "label": "Ex. 5",
+   "word": "Ex."
+  },
   "example-5-a": {
    "label": "Ex. 5(a)",
    "word": "Ex."
@@ -3324,6 +3308,10 @@
   },
   "example-7-c": {
    "label": "Ex. 7(c)",
+   "word": "Ex."
+  },
+  "example-8": {
+   "label": "Ex. 8",
    "word": "Ex."
   },
   "example-8-a": {
@@ -3825,10 +3813,6 @@
    "label": "Ex. 3(c)",
    "word": "Ex."
   },
-  "example-6": {
-   "label": "Ex. 6",
-   "word": "Ex."
-  },
   "example-5": {
    "label": "Ex. 5",
    "word": "Ex."
@@ -3849,8 +3833,8 @@
    "label": "Ex. 5(a)",
    "word": "Ex."
   },
-  "example-7": {
-   "label": "Ex. 7",
+  "example-6": {
+   "label": "Ex. 6",
    "word": "Ex."
   },
   "example-5-b": {
@@ -3867,6 +3851,10 @@
   },
   "example-6-c": {
    "label": "Ex. 6(c)",
+   "word": "Ex."
+  },
+  "example-7": {
+   "label": "Ex. 7",
    "word": "Ex."
   },
   "example-7-a": {
@@ -4172,10 +4160,6 @@
    "label": "Ex. 1(b)",
    "word": "Ex."
   },
-  "example-3": {
-   "label": "Ex. 3",
-   "word": "Ex."
-  },
   "example-2": {
    "label": "Ex. 2",
    "word": "Ex."
@@ -4186,6 +4170,10 @@
   },
   "example-2-b": {
    "label": "Ex. 2(b)",
+   "word": "Ex."
+  },
+  "example-3": {
+   "label": "Ex. 3",
    "word": "Ex."
   },
   "example-3-a": {

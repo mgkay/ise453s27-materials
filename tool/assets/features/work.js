@@ -28,11 +28,56 @@
   // ---------- Submit with push: what GitHub made of it, in plain words (index.html's submit()) ----------
   function sentWords(g) {
     if (!g) return null;
+    if (g.kind === "misplaced") { setTimeout(() => offerMove(g), 0); return { ok: false, text: g.error }; }
     if (g.ok) return { ok: true, text: g.committed ? "Sent to GitHub in commit " + String(g.commit || "").slice(0, 7) + "." : "GitHub already holds it as it is here." };
     if (g.kind === "not_a_repo") return { ok: true, text: "Kept on this computer only: the course folder is not a git repository here, so nothing went to GitHub." };
     return { ok: false, text: "Not sent to GitHub. " + (g.error || "") };
   }
   T453.sent = sentWords;
+
+  // ---------- a misplaced file at submit: found by name elsewhere, offered (Git.submit's :misplaced) ----------
+  // Exactly one file of that name under the work folder; "Move and submit" moves it to where the
+  // submission named it (git mv when tracked) and sends again. None or several is refused as before.
+  function offerMove(g) {
+    closePop();
+    const pop = el("div", "pop form"), btns = el("div", "btns"), cancel = el("button", null, "Cancel"), go = el("button", "go", "Move and submit");
+    pop.appendChild(el("p", null, g.error));
+    cancel.addEventListener("click", closePop);
+    go.addEventListener("click", async () => {
+      closePop();
+      const r = await api("/api/work/move-submit", { asked: g.asked || [], message: g.message || "" });
+      const w = sentWords(r.data) || { ok: false, text: "Nothing was sent." };
+      track("move-submit", { want: g.want, ok: !!w.ok });
+      if (typeof loadCourse === "function") await loadCourse();
+      notice((w.ok ? "Moved " + g.found + " to " + g.want + ". " : "") + w.text, [], !!w.ok);
+    });
+    btns.append(cancel, go);
+    pop.appendChild(btns);
+    place(pop, Math.max(8, innerWidth / 2 - 215), 120);
+  }
+
+  // ---------- the two closing questions, at the Submit of review, homework, study guide and an out-of-class activity ----------
+  // Text as typed (verbatim); a blank box is recorded as []. Resolves {wants_covered, not_understood},
+  // or null when cancelled. The review shows only the first (its item 3 is the second).
+  T453.closing = (opts) => new Promise((resolve) => {
+    closePop();
+    const pop = el("div", "pop form closing"), btns = el("div", "btns");
+    const a = el("textarea"), b = el("textarea");
+    a.rows = 3; b.rows = 3;
+    pop.append(el("label", null, "Anything to go over in class? A topic, a question, something that did not click. Blank means nothing."), a,
+               el("label", null, "Anything not understood? Blank means nothing."), b);
+    const cancel = el("button", null, "Cancel"), go = el("button", "go", "Submit");
+    cancel.addEventListener("click", () => { closePop(); resolve(null); });
+    go.addEventListener("click", () => { closePop(); resolve({ wants_covered: a.value, not_understood: b.value }); });
+    btns.append(cancel, go);
+    pop.appendChild(btns);
+    const r = opts && opts.anchor ? opts.anchor.getBoundingClientRect() : null;
+    place(pop, r ? r.right - 430 : Math.max(8, innerWidth / 2 - 215), r ? r.bottom + 4 : 120);
+    a.focus();
+  });
+  // The time a file was first opened here, as the log's `started` (local clock, ISO).
+  T453.isoLocal = (ms) => { const d = new Date(ms || Date.now()), p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
 
   // ---------- Update: work/, materials/ and handouts/ (on start, and from the status bar) ----------
   // A quiet line in the status bar: up to date, or what could not update and why (its tooltip);
@@ -155,6 +200,38 @@
     if (view.top === "check" && view.item === item) drawCheckPage(item, T453.views.get("check").box);
   }
   const MARK = (ok) => ok === true ? "✓" : ok === false ? "✗" : "·";
+  // Ask the assistant for a judgment check (Mode or Numbers; src/features/HomeworkJudge.jl): the request
+  // reaches it through panel_wait, as the panel's opening reason or, when the panel is open, as a note.
+  async function askAssistant(item, qid, check) {
+    const c = W.checks[item], P = T453.panel, qd = (homeworkQs(item) || []).find(x => x.id === qid);
+    if (!c || !P) return;
+    const text = "Check request: run the " + check + " check on " + workLabel(item) + " " + (qd ? qd.short : qid) +
+      " (item " + item + ", question " + qid + "). Call homework_check with that item and question, then report_check once.";
+    const r = P.state && P.state.open ? await P.note(text, "check") : await P.open({ reason: text });
+    if (r && r.ok === false) { toast(r.reason || "The request was not sent."); return; }
+    if (W.checks[item] !== c) return;
+    const d = new Date();
+    (c.asked = c.asked || {})[qid] = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    repaintCheck(item);
+  }
+  // The assistant's finding arrives as a "record" entry for the Check; it is read from the server and drawn.
+  let judgedOn = false;
+  function watchJudged() {
+    if (judgedOn || !T453.panel || !T453.panel.on) return;
+    judgedOn = true;
+    T453.panel.on("record", async (e) => {
+      const d = e && e.data;
+      if (!d || d.feature !== "check") return;
+      const c = W.checks[d.item];
+      if (!c) return;
+      const r = await api("/api/check/judged", { item: d.item, q: d.question });
+      if (!r.data || !r.data.ok || W.checks[d.item] !== c) return;
+      c.judged = c.judged || {};
+      for (const f of r.data.findings) c.judged[f.question] = f;
+      repaintCheck(d.item);
+    });
+  }
+  watchJudged();
   function drawFindings(box, item, q) {
     const c = W.checks[item], qs = homeworkQs(item) || [];
     if (!c) { box.appendChild(el("p", "empty", "Not checked yet.")); return; }
@@ -172,11 +249,32 @@
     const bad = shown.filter(f => f.ok === false).length;
     box.appendChild(el("div", "wck-count" + (bad ? " bad" : ""), bad ? bad + (bad === 1 ? " finding to look at" : " findings to look at") : "No mechanical findings."));
     const row = (f) => {
-      const judge = f.ok == null && /needs the Claude link/.test(f.says);
+      const judge = f.ok == null && /needs the assistant in the AI panel/.test(f.says);
+      // The assistant's finding for a judgment check, when it has reported one (HomeworkJudge.jl).
+      const j = judge && c.judged && c.judged[f.question];
+      if (j) {
+        const r = el("div", "wck-row " + (j.ok === true ? "ok" : j.ok === false ? "bad" : "none"));
+        r.append(el("span", "m", MARK(j.ok)), el("span", "c", j.check));
+        const s = el("span", "s", j.says + (j.stale ? " (the script changed since; check again)" : ""));
+        s.appendChild(el("span", "wck-tag", "by the assistant"));
+        r.appendChild(s);
+        return r;
+      }
       const r = el("div", "wck-row " + (f.ok === true ? "ok" : f.ok === false ? "bad" : "none") + (judge ? " judge" : ""));
       r.append(el("span", "m", MARK(f.ok)), el("span", "c", f.check));
-      const s = el("span", "s", judge ? f.says.replace(/^not run \(needs the Claude link\):\s*/, "Not run: ") : f.says);
-      if (judge) s.appendChild(el("span", "wck-tag", "needs the Claude link"));
+      const asked = judge && c.asked && c.asked[f.question];
+      const s = el("span", "s", asked ? "Asked the assistant at " + asked + "; its answer shows here." :
+                                judge ? f.says.replace(/^not run \(needs the assistant in the AI panel\):\s*/, "Not run: ") : f.says);
+      if (judge && !asked) {
+        const jd = (res.judge || {})[f.question], qd = qs.find(x => x.id === f.question);
+        if (!q) s.appendChild(el("span", "wck-tag wck-long", "Ask from the question's script, in its Check tab."));
+        else if (jd && jd.can) {
+          const short = qd ? qd.short : f.question;
+          s.appendChild(button("Ask the assistant", () => askAssistant(item, f.question, f.check),
+            "wck-ask", "Ask the assistant in the AI panel to read " + short + "'s " + (f.check === "Mode" ? "script, notes, photos" : "script, notes") +
+            " and the Check's output for this check. Nothing goes to the course."));
+        } else if (jd) s.appendChild(el("span", "wck-tag wck-long", jd.why));
+      }
       r.appendChild(s);
       return r;
     };
@@ -211,6 +309,7 @@
   function syncCheckTab() {
     const p = T453.panels.get("check");
     if (!p) return;
+    watchJudged();
     const on = !!(ctx && ctx.witem && scriptQ(ctx.witem.id));
     p.tab.hidden = !on;
     if (!on && p.tab.classList.contains("on")) showPanel("problem");
@@ -218,7 +317,7 @@
   function drawCheckPage(item, box) {
     const main = layoutPage(pageInner(box)), it = workItems().get(item), qs = homeworkQs(item) || [];
     main.append(el("div", "kicker", it && it.due ? "due " + fmtDate(it.due.date) + ", 7:00 am" : ""), el("h1", null, (it ? it.label : item) + ": mechanical checks"));
-    main.appendChild(el("p", "lead", "The checks a homework gets before it is submitted, run on the files as saved: each script's files and photos, a by-hand question's match, the check names and verdicts, and whether each script runs to the end in the course environment. Nothing here grades the work, nothing is kept, and nothing is sent; the two checks that need judgment wait for the Claude link."));
+    main.appendChild(el("p", "lead", "The checks a homework gets before it is submitted, run on the files as saved: each script's files and photos, a by-hand question's match, the check names and verdicts, and whether each script runs to the end in the course environment. Nothing here grades the work, nothing is kept, and nothing is sent. The two checks that need judgment, Mode and Numbers, are asked of the assistant in the AI panel, from a question's script."));
     const c = W.checks[item], bar = el("div", "wck-bar");
     const all = button("Check all of " + (it ? it.label : item), () => runCheck(item, "", "page"), "act");
     all.disabled = !!(c && c.running);
@@ -273,7 +372,9 @@
   };
   function saveAttempt(id, q, text, send) {
     return guideAction(id, q, async () => {
-      const r = await api("/api/sg/attempt", { id, q, text, send });
+      const closing = send ? await T453.closing() : undefined;
+      if (send && !closing) return null;
+      const r = await api("/api/sg/attempt", { id, q, text, send, closing, started: T453.isoLocal() });
       const rec = r.data && r.data.record;
       if (!rec || !rec.ok) return { cls: "bad", text: "Not saved. " + ((rec && rec.error) || "The server did not answer.") };
       delete W.sgDraft[sgKey(id, q)];
@@ -283,7 +384,9 @@
   }
   function sendAttempt(id, q) {
     return guideAction(id, q, async () => {
-      const r = await api("/api/sg/send", { id, q });
+      const closing = await T453.closing();
+      if (!closing) return null;
+      const r = await api("/api/sg/send", { id, q, closing, started: T453.isoLocal() });
       track("sg-send", { id, q, ok: !!(r.data && r.data.ok) });
       return sendMsg(r.data);
     });
@@ -570,18 +673,31 @@
     b.append(el("div", "wp-meta", "From the client, " + (rep.arrived || "").replace("T", " ").slice(0, 16) + " UTC · " + rep.name), el("pre", "wp-rtext", rep.text || "(not a text file)"));
     return b;
   }
+  // The AI panel's place at a project's page, and the request as typed in its box (B3, src/features/ProjectAdvice.jl):
+  // the project's own id, so the reach and the panel's guidance follow it; the words under review count as the draft.
+  if (T453.link) {
+    T453.link.places.project = (item) => ({ kind: "project", id: projOf(item)[0], title: workLabel(projOf(item)[0]) });
+    T453.link.draft = (proj) => { const P = W.proj[proj]; const text = P ? (P.review != null ? P.review : P.draft || "") : ""; return text ? { proj, text, reviewing: !!(P && P.review != null) } : null; };
+  }
   T453.registerView({ top: "project", render: (item, box) => renderProject(item, box),
     title: (item) => workLabel(projOf(item)[0]) + ({ brief: " · Brief", files: " · Client files", env: " · Environment", ask: " · Ask the client" }[projOf(item)[1]] || ""),
     place: (item) => ({ kind: "work", it: workItems().get(projOf(item)[0]) || null, def: workDef(projOf(item)[0]) }) });
 
   // ---------- the top bar's items for an assignment ----------
-  T453.registerPlaceItem({ id: "work-check", order: 90, places: ["work"], render(p, bar) {
-    if (!p.it || !homeworkQs(p.it.id)) return;
+  // At a question's script, Check stands with the run commands, before Submit (round 4, card 4);
+  // on a homework's page, Check is in the bar, for the whole assignment.
+  T453.registerPlaceItem({ id: "work-check", order: 90, places: ["class", "work", "unfiled", "other"], render(p, bar) {
+    const act = $("check");
+    if (act) act.hidden = true;
+    if (p.kind !== "work" || !p.it || !homeworkQs(p.it.id)) return;
     const q = scriptQ(p.it.id), c = W.checks[p.it.id];
     const run = c && c.running ? "…" : "";
-    if (q) bar.item("Check " + q.short + run, false, () => { showPanel("check", "bar"); runCheck(p.it.id, q.id, "bar"); },
-                    "The mechanical checks of " + q.short + " before it is submitted: its files, whether it runs, the check names and verdicts. Nothing is graded, kept or sent.", null, "wcheck");
-    else bar.item("Check" + run, view.top === "check", () => go("check", p.it.id, "bar", null, p.it.id),
+    if (q && act) {
+      act.hidden = false;
+      act.querySelector(".lbl").textContent = "Check" + run;
+      act.title = "Check " + q.short + ": the mechanical checks before it is submitted: its files, whether it runs, the check names and verdicts. Nothing is graded, kept or sent.";
+      act.onclick = (e) => { e.stopPropagation(); showPanel("check", "bar"); runCheck(p.it.id, q.id, "bar"); };
+    } else if (!q) bar.item("Check" + run, view.top === "check", () => go("check", p.it.id, "bar", null, p.it.id),
                   "The mechanical checks of " + p.it.label + " before it is submitted. Nothing is graded, kept or sent.", null, "wcheck");
   } });
   T453.registerPlaceItem({ id: "work-guide", order: 80, places: ["work"], render(p, bar) {
@@ -607,20 +723,21 @@
       const qs = it.kind === "homework" ? homeworkQs(it.id) : null;
       if (!qs || !it.due || it.due.date < today || (it.assigned && it.assigned.date > today)) continue;
       const left = qs.filter(q => { const st = qState(it.id, q); return q.kind === "agent" ? st.refs < (q.stages || 1) : !st.submitted; });
-      if (left.length) out.push({ date: it.due.date, label: it.label + ": " + left.map(q => q.short).join(", ") + " not submitted", when: "due " + fmtDate(it.due.date),
+      if (left.length) out.push({ date: it.due.date, label: it.label + ": " + left.map(q => q.short).join(", ") + " not submitted", when: "due " + fmtDate(it.due.date), work: it.id,
+                                  note: it.due.date === today ? left.map(q => q.short).join(", ") + " not submitted" : "",
                                   act: () => go("work", "overview", "todo", null, it.id) });
     }
     // A study guide's attempts saved or committed here but not on GitHub: no answer comes back yet.
     for (const [id, list] of Object.entries(wg.guides || {})) {
       const ns = list.filter(s => s.status === "SAVED_NOT_COMMITTED" || s.status === "COMMITTED_NOT_PUSHED").length;
-      if (ns) out.push({ date: today, label: workLabel(id) + ": " + (ns === 1 ? "an attempt" : ns + " attempts") + " not sent", when: "now", fresh: true, act: () => go("studyguide", id, "todo", null, id) });
+      if (ns) out.push({ date: today, label: workLabel(id) + ": " + (ns === 1 ? "an attempt" : ns + " attempts") + " not sent", when: "now", fresh: true, work: id, note: (ns === 1 ? "an attempt" : ns + " attempts") + " not sent", act: () => go("studyguide", id, "todo", null, id) });
       const back = list.filter(s => s.status === "ANSWER_NOT_PULLED").length;
-      if (back) out.push({ date: today, label: workLabel(id) + ": " + (back === 1 ? "an answer" : back + " answers") + " on GitHub", when: "now", fresh: true, act: () => go("studyguide", id, "todo", null, id) });
+      if (back) out.push({ date: today, label: workLabel(id) + ": " + (back === 1 ? "an answer" : back + " answers") + " on GitHub", when: "now", fresh: true, work: id, note: (back === 1 ? "an answer" : back + " answers") + " on GitHub", act: () => go("studyguide", id, "todo", null, id) });
     }
     // A reply from the client not yet read on the project's page.
     for (const [proj, pr] of Object.entries(wg.projects || {})) {
       const seen = seenReplies(proj), fresh = (pr.replies || []).filter(r => !seen.includes(r.name)).length;
-      if (fresh) out.push({ date: today, label: workLabel(proj) + ": " + (fresh === 1 ? "a reply" : fresh + " replies") + " from the client", when: "now", fresh: true, act: () => go("project", proj + ":requests", "todo", null, proj) });
+      if (fresh) out.push({ date: today, label: workLabel(proj) + ": " + (fresh === 1 ? "a reply" : fresh + " replies") + " from the client", when: "now", fresh: true, work: proj, note: (fresh === 1 ? "a reply" : fresh + " replies") + " from the client", act: () => go("project", proj + ":requests", "todo", null, proj) });
     }
     return out;
   });

@@ -13,7 +13,8 @@ mkdir -p "$dest"
 # An earlier copy goes to the Trash (recoverable), never deleted outright.
 [ -e "$app" ] && osascript -e "tell application \"Finder\" to delete (POSIX file \"$app\" as alias)" >/dev/null 2>&1
 osacompile -o "$app" -e "do shell script \"/bin/bash \" & quoted form of \"$here/src/start-mac.sh\" & \" > /dev/null 2>&1 &\""
-# The course icon, from the same picture as the Windows shortcut's.
+# The course's logo with "ISE 453" on a red band, on the platform's white rounded square (the
+# Windows shortcut's has no square): macOS 26 sets an icon of any other shape inside a gray square.
 if [ -f "$here/assets/ise453.png" ]; then
   sips -s format icns "$here/assets/ise453.png" --out "$app/Contents/Resources/applet.icns" >/dev/null 2>&1
 fi

@@ -21,7 +21,8 @@ work_defs() = isfile(work_file()) ? JSON3.read(read(work_file(), String)) : noth
 
 # ---------- the homework Check (W5, docs/homework-check.md) ----------
 # The deterministic checks, run on the files on disk (the page saves the item's open scripts
-# first). Nothing is kept and nothing is sent. Takes as long as the slowest script, up to the
+# first). Nothing is kept and nothing is sent (the assistant's judgment checks, HomeworkJudge.jl,
+# are held in memory until the next Check). Takes as long as the slowest script, up to the
 # check's time limit, and holds no session's lock.
 route!("/api/check", (t, req, body) -> begin
     item, q = wstr(body, :item), wstr(body, :q)
@@ -31,8 +32,24 @@ route!("/api/check", (t, req, body) -> begin
     defs === nothing && return (ok = false, reason = "The course's list of work items could not be read.")
     t0 = time()
     f = Homework.check(t.root, item, defs; env = course_env(), lectures = lecture_root(), only = q, items = items_dir(t.root))
+    # What the assistant reported for these questions is cleared (src/features/HomeworkJudge.jl), and
+    # each question says whether the assistant can be asked for its judgment check.
+    hj_clear!(t.root, item, q)
     return (ok = true, item = item, q = q, at = Dates.format(now(), "HH:MM"),
-            secs = round(time() - t0; digits = 1), limit = Homework.TIMEOUT, findings = f)
+            secs = round(time() - t0; digits = 1), limit = Homework.TIMEOUT, findings = f, judge = hj_judge(t.root, item, q))
+end)
+
+# ---------- a misplaced file at submit (Git.submit's :misplaced; docs/work-core.md) ----------
+# "Move and submit": the submission that was refused is made again with `move = true`, so the one
+# namesake found under the work folder is moved to the named place (git mv when tracked) and sent.
+# The page sends back the paths and the message the result carried.
+route!("/api/work/move-submit", (t, req, body) -> begin
+    asked = String[string(x) for x in warg(body, :asked, String[])]
+    isempty(asked) && return (ok = false, kind = "bad_path", error = "Nothing was named to submit.", note = "", committed = false, pushed = false, commit = "", git = "")
+    g = Git.submit(t.root, asked; message = wstr(body, :message), move = true)
+    git_log("Move and submit " * join(asked, ", "), g.git)
+    work_dirty!()
+    return (ok = g.ok, kind = string(g.kind), error = g.error, note = g.note, committed = g.committed, pushed = g.pushed, commit = g.commit, git = g.git)
 end)
 
 # ---------- Update: work/, materials/ and handouts/ (Server.update_all) ----------
@@ -108,9 +125,18 @@ function guide_also(t::Tool, id, n)
     end
     return out
 end
-function guide_send(t::Tool, id, q)
+function guide_send(t::Tool, id, q, body = nothing)
     n = StudyGuide.qnum(q)
-    r = StudyGuide.submit(t.root, id, q; also = n === nothing ? String[] : guide_also(t, id, n))
+    # The course log's line (CourseLog.jl) goes with the attempt, once the attempt is real: 754's
+    # shape, with the attempts so far and the two closing answers from the page.
+    closing = courselog_closing(body)
+    started = String(string(warg(body, :started, courselog_now())))
+    record = attempted -> begin
+        course_log!(t.root, merge((activity = "study_guide", guide_id = String(id), started = started, ended = courselog_now(),
+                                   questions = String[], attempted = attempted), closing))
+        return vcat(courselog_paths(t.root), courselog_profile(t.root))
+    end
+    r = StudyGuide.submit(t.root, id, q; also = n === nothing ? String[] : guide_also(t, id, n), record)
     git_log("Study guide $id question $q", r.git)
     work_dirty!()
     return r
@@ -132,10 +158,10 @@ route!("/api/sg/attempt", (t, req, body) -> begin
     rec = isempty(photo) ? StudyGuide.record_attempt(t.root, id, q, wstr(body, :text)) :
                            StudyGuide.record_attempt(t.root, id, q, StudyGuide.Photo(photo))
     work_dirty!()
-    sub = rec.ok && warg(body, :send, false) === true ? guide_send(t, id, q) : nothing
+    sub = rec.ok && warg(body, :send, false) === true ? guide_send(t, id, q, body) : nothing
     return (record = rec, submit = sub)
 end)
-route!("/api/sg/send", (t, req, body) -> guide_send(t, wstr(body, :id), wstr(body, :q)))
+route!("/api/sg/send", (t, req, body) -> guide_send(t, wstr(body, :id), wstr(body, :q), body))
 route!("/api/sg/photo", (t, req, body) -> begin
     id, q = wstr(body, :id), wstr(body, :q)
     Git.is_repo(t.root) || return (photo = (ok = false, error = Git.words(:not_a_repo), name = "", file = ""), record = nothing)
@@ -186,7 +212,7 @@ route!("/api/attempt", (t, req, body) -> begin
                        "script first, then by hand: the script $(item_shown(t, item, "$item-$p.jl"))" *
                        (isempty(photos) ? "" : ", with the hand work in " * join(photos, ", "))
         rec = StudyGuide.record_attempt(t.root, item, n, line)
-        sub = rec.ok ? guide_send(t, item, n) : nothing
+        sub = rec.ok ? guide_send(t, item, n, body) : nothing
         sg = (record = rec, submit = sub)
         # Recorded now, or committed before (one attempt per question): the answer is earned.
         (rec.ok || rec.kind === :recorded) && (r = merge(r, (released = release_answer(t, item, p),)))
@@ -228,8 +254,20 @@ route!("/api/project", (t, req, body) -> begin
             brief = project_brief(t, proj), env = project_env(t, proj))
 end)
 route!("/api/project/ask", (t, req, body) -> begin
-    r = Project.ask(t.root, wstr(body, :proj), wstr(body, :text))
+    proj = wstr(body, :proj)
+    r = Project.ask(t.root, proj, wstr(body, :text))
     git_log("Ask the client", r.git)
+    if r.ok
+        # The course log's line (754's shape: what was asked, what it earned; the project asks no closing
+        # questions), then sent on its own: the request's commit is already made and pushed.
+        q = Project.requests(t.root, proj)
+        course_log!(t.root, (activity = "project", project_id = proj, started = r.made_at, ended = courselog_now(),
+                             requests_sent = [s.text for s in q.sent if s.state != "draft"],
+                             items_held = [h.item for h in q.holdings], checks_named = Dict{String,Vector{String}}()))
+        g = Git.submit(t.root, vcat(courselog_paths(t.root), courselog_profile(t.root)); message = "Course log: project $proj")
+        git_log("Course log: project $proj", g.git)
+        r = merge(r, (git = r.git * g.git,))
+    end
     work_dirty!()
     return r
 end)
@@ -419,6 +457,10 @@ isempty(SCENARIOS) || route!("/api/work/scenario", (t, req, body) -> begin
         return scn_staff_push(run, ["project/from-client/replies/$stem-reply.md" => Vector{UInt8}(text),
                                     "project/from-client/stores/stores.csv" => Vector{UInt8}("store,x,y,demand\nA,2,3,40\nB,5,1,25\nC,7,6,60\n")],
                               "The client's reply to $stem")
+    elseif what == "log"         # the course log as this computer holds it: its lines, and the error file's
+        f, e = joinpath(t.root, COURSELOG_OUT), joinpath(t.root, COURSELOG_ERR)
+        lines = isfile(f) ? [JSON3.read(l) for l in eachline(f) if !isempty(strip(l))] : Any[]
+        return (ok = true, lines = lines, errors = isfile(e) ? collect(eachline(e)) : String[])
     elseif what == "origin"      # what GitHub (the bare origin) holds: is the path there as it is here?
         rel = wstr(body, :path)
         o = joinpath(run, "origin.git")

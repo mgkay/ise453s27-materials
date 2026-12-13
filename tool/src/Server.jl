@@ -87,7 +87,10 @@ function course_env()
     p = get(ENV, "PROTO_COURSE_ENV", "")
     f = joinpath(dirname(ASSETS), "course-environment.txt")
     if isempty(p) && isfile(f)
-        for l in eachline(f)
+        # The whole file read and closed at once: eachline(f) left the file open when the loop
+        # broke off, until garbage collection, and the panel asks this every second through
+        # link_ctx; Windows refused the next open after about 500 ("Too many open files", 12/08).
+        for l in split(read(f, String), '\n')
             l = strip(l)
             (isempty(l) || startswith(l, "#")) && continue
             p = isabspath(l) ? String(l) : joinpath(dirname(ASSETS), l)
@@ -592,18 +595,20 @@ function course_script(t::Tool, item, q)
 end
 
 # A submission is a file submitted/<stamp>-<stem>.jl beside the script.
-function submissions(path)
+function submissions(path; stage = 0)       # stage k: a workbench's copy sent with that stage
     dir = joinpath(dirname(path), "submitted")
     stem = splitext(basename(path))[1]
     isdir(dir) || return String[]
-    return sort([m[1] for m in (match(Regex("^(\\d{4}-\\d\\d-\\d\\d_\\d{6})-" * replace(stem, "." => "\\.") * "\\.jl\$"), f)
+    tail = stage > 0 ? "-stage$stage" : ""
+    return sort([m[1] for m in (match(Regex("^(\\d{4}-\\d\\d-\\d\\d_\\d{6})-" * replace(stem, "." => "\\.") * tail * "\\.jl\$"), f)
                                 for f in readdir(dir)) if m !== nothing])
 end
 
 # Today's meeting: a sample calendar's own day (its dates are another term's), else the real
-# date. PROTO_TODAY overrides both.
+# date. PROTO_TODAY overrides both: "yyyy-mm-dd", or with a time ("yyyy-mm-ddTHH:MM"), of which only
+# the date is the day (the page appends its own time; the review's clock rule takes the real clock's).
 function today_for(c)
-    haskey(ENV, "PROTO_TODAY") && return (date = ENV["PROTO_TODAY"], sample = false)
+    haskey(ENV, "PROTO_TODAY") && return (date = String(first(strip(ENV["PROTO_TODAY"]), 10)), sample = false)
     sample = get(c, :sample, nothing)
     sample === nothing || return (date = String(sample.today), sample = true)
     return (date = string(Dates.today()), sample = false)
@@ -616,7 +621,7 @@ released(t::Tool, item) = (d = item_path(t, item, "released"); isdir(d) ? sort(r
 # by remembering it): every script of the student's in the course folder, most recently changed
 # first, with where it belongs (a lecture, an assignment, Personal, else other) and the lectures
 # whose code it uses. Not the starting copies (originals, released) nor the lectures' sources.
-const NOT_MINE = Set(["originals", "sources", "released", "run", "data"])
+const NOT_MINE = Set(["originals", "sources", "released", "submitted", "run", "data"])
 const USES = Dict{String,Tuple{Float64,Vector{String}}}()
 function lectures_in(p)
     mt = mtime(p)
@@ -667,6 +672,84 @@ end
 
 # /api/course's result: the course's own fields, then any a feature adds (course_field!).
 course_state(t::Tool) = with_course_fields(t, course_state_core(t))
+
+# An in-class activity's course copy, course mode: the staff release puts the activity's whole folder
+# in handouts/released/<activity id>/, and the script there, <basename of the activity's path>, is
+# the copy the student cannot edit. "" outside course mode, with no id, or before it has arrived.
+function ica_course_copy(a)
+    course_mode() || return ""
+    id, path = String(get(a, :id, "")), String(get(a, :path, ""))
+    (occursin(r"^[A-Za-z0-9][A-Za-z0-9._-]*$", id) && !isempty(path)) || return ""
+    p = joinpath(course_parent(), "handouts", "released", id, basename(path))
+    return isfile(p) ? p : ""
+end
+# The activity of course.json whose work file is `full`: nothing when none is.
+function ica_activity_at(t::Tool, full)
+    course_mode() || return nothing
+    c = try JSON3.read(read(course_file(), String)) catch; return nothing end
+    for m in get(c, :meetings, [])
+        a = get(m, :activity, nothing)
+        (a === nothing || get(a, :path, nothing) === nothing) && continue
+        normpath(joinpath(dirname(t.root), String(a.path))) == normpath(full) && return a
+    end
+    return nothing
+end
+function ica_course_copy_of(t::Tool, full)
+    a = ica_activity_at(t, full)
+    return a === nothing ? "" : ica_course_copy(a)
+end
+
+# First open of an activity, course mode: its script and every companion in the released folder
+# except the stage and reference files (the workbench releases those) are copied into the script's
+# own folder in work/. A file already there is the student's and is never overwritten.
+function ica_start(t::Tool, path)
+    a = nothing
+    for m in (course_mode() ? JSON3.read(read(course_file(), String)).meetings : [])
+        x = get(m, :activity, nothing)
+        x !== nothing && get(x, :path, nothing) !== nothing && String(x.path) == String(path) && (a = x)
+    end
+    a === nothing && return (ok = false, reason = "No such activity.")
+    full = normpath(joinpath(dirname(t.root), String(a.path)))
+    startswith(full, joinpath(t.root, "")) || return (ok = false, reason = "No such activity.")
+    src = ica_course_copy(a)
+    isempty(src) && return (ok = false, reason = "The activity is not released yet: its script is not in the course folder.")
+    made = String[]
+    for f in sort(readdir(dirname(src)))
+        (isfile(joinpath(dirname(src), f)) && !occursin(r"-(stage|reference)-\d+\.md$", f)) || continue
+        to = joinpath(dirname(full), f)
+        isfile(to) && continue
+        mkpath(dirname(to))
+        cp(joinpath(dirname(src), f), to)
+        push!(made, f)
+    end
+    return (ok = isfile(full), rel = relp(t, full), made = made)
+end
+
+# An activity's facts (mode, group, ai, minutes): course.json's value where it gives one, else the
+# `#! mode:` (group, ai, minutes) line of the script's own header, read from the course copy where
+# there is one. A fact neither gives is absent. `full` is the activity's file; none, no header.
+function activity_facts(t::Tool, a, full)
+    h = Dict{String,String}()
+    src = isfile(full) ? link_course_copy(t, full) : ica_course_copy(a)    # the copy alone, before the student's file is there
+    if isfile(full) || !isempty(src)
+        try
+            h = Link.header(read(isempty(src) ? full : src, String))
+        catch
+        end
+    end
+    out = Pair{Symbol,Any}[]
+    for k in (:mode, :group, :ai, :minutes)
+        v = get(a, k, nothing)
+        if v === nothing || isempty(strip(string(v)))
+            hv = get(h, String(k), "")
+            isempty(hv) && continue
+            v = k in (:group, :minutes) ? tryparse(Int, hv) : hv
+            v === nothing && continue
+        end
+        push!(out, k => v)
+    end
+    return (; out...)
+end
 function course_state_core(t::Tool)
     f = course_file()
     isfile(f) || return (course = nothing,)
@@ -679,7 +762,14 @@ function course_state_core(t::Tool)
         # own folder, or a scenario run's), so a scenario's copy finds its own activity.
         full = normpath(joinpath(dirname(t.root), String(a.path)))
         ok = isfile(full) && startswith(full, joinpath(t.root, ""))
-        acts[String(a.path)] = (file = ok ? relp(t, full) : "", submitted = ok ? submissions(full) : String[])
+        file = ok ? relp(t, full) : ""
+        # Course mode: the file is not there yet but its course copy has arrived, so the page offers the activity.
+        avail = !ok && startswith(full, joinpath(t.root, "")) && !isempty(ica_course_copy(a))
+        wb = isempty(file) ? nothing : wb_def(t, WB_HOSTS["ica"], file)     # a workbench activity names its stages and its key
+        # A workbench activity is submitted once its last stage is sent: its stage copies count, not a plain Submit's.
+        acts[String(a.path)] = merge((file = file, submitted = ok ? (wb === nothing ? submissions(full) : submissions(full; stage = wb.stages)) : String[],
+                                      workbench = wb === nothing ? 0 : wb.stages, key = wb === nothing ? "" : file, available = avail),
+                                     ok || avail ? activity_facts(t, a, full) : (;))
     end
     work = Dict{String,Any}()
     rel = Dict{String,Any}()
@@ -1202,6 +1292,23 @@ function account(x)
     return occursin(r"^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$", a) ? a : ""
 end
 
+# The Live view's values (staff/live.jl): the values a `#! results:` header names, from the fresh run Submit
+# makes, in <stamp>-<stem>-results.json beside the submitted script, and sent with it. Without the header
+# line there is no file. `missing` lists a name the script never defined; the student's Submit shows one note.
+function results_note(miss)
+    isempty(miss) && return ""
+    return "Missing from the results: " * join(miss, ", ") * " (the script does not define " * (length(miss) == 1 ? "it" : "them") * ")."
+end
+function write_results!(path, activity, stage, result)
+    rs = get(result, :results, nothing)
+    rs === nothing && return nothing
+    doc = (activity = String(activity), values = rs.values, missing = collect(String, rs.missing))
+    stage === nothing || (doc = (activity = doc.activity, stage = Int(stage), values = doc.values, missing = doc.missing))
+    open(io -> JSON3.write(io, doc), path, "w")
+    return path
+end
+results_missing(result) = (rs = get(result, :results, nothing); rs === nothing ? String[] : collect(String, rs.missing))
+
 function submit(s::Session, text, result; claim = nothing)
     dir = joinpath(dirname(s.path), "submitted")
     mkpath(dir)
@@ -1216,6 +1323,7 @@ function submit(s::Session, text, result; claim = nothing)
             JSON3.write(io, (activity = stem, members = claim, at = Dates.format(now(), "yyyy-mm-ddTHH:MM:SS")))
         end
     end
+    write_results!(joinpath(dir, "$(stamp)-$(stem)-results.json"), stem, nothing, result)
     lines = split(text, '\n')
     open(joinpath(dir, "$(stamp)-$(stem)-values.txt"), "w") do io
         println(io, "Submitted ", Dates.format(now(), "yyyy-mm-dd HH:MM:SS"), "  ", basename(s.path))
@@ -1227,6 +1335,8 @@ function submit(s::Session, text, result; claim = nothing)
     end
     # A marked by-hand question carries its photos and its match with it (W14).
     isfile(match_file(s)) && cp(match_file(s), joinpath(dir, "$(stamp)-$(stem)-match.json"))
+    fd = figures_dir(s)
+    isdir(fd) && cp(fd, joinpath(dir, "$(stamp)-$(stem)-figures"); force = true)
     return script
 end
 
@@ -1250,13 +1360,36 @@ function git_log(what, text)
     catch
     end
 end
-function submit_paths(t::Tool, s::Session, claimfile)
+# The figures of a Submit's fresh run, as PNGs beside the script (his ruling of 12/12, card 2): in
+# <stem>-figures/figure-<k>.png, in run order, the folder's old PNGs removed first. A PNG the
+# script writes with save() is not part of this and is not sent. `submit` copies the folder.
+figures_dir(s::Session) = joinpath(dirname(s.path), splitext(basename(s.path))[1] * "-figures")
+ai_file(s::Session) = joinpath(dirname(s.path), splitext(basename(s.path))[1] * "-ai.md")
+function write_figures!(s::Session, result)
+    fd = figures_dir(s)
+    isdir(fd) && for f in readdir(fd)
+        endswith(f, ".png") && rm(joinpath(fd, f); force = true)
+    end
+    k = 0
+    for o in get(result, :outputs, [])
+        get(o, :kind, "") == "plot" || continue
+        k == 0 && mkpath(fd)
+        k += 1
+        write(joinpath(fd, "figure-$k.png"), Base64.base64decode(String(get(o, :png, ""))))
+    end
+    return k
+end
+function submit_paths(t::Tool, s::Session, claimfile; results = nothing)
     rel = relp(t, s.path)
     (isother(rel) || startswith(rel, "..")) && return String[]
     paths = [rel]
     isfile(match_file(s)) && push!(paths, relp(t, match_file(s)))
     append!(paths, photos(t, s))
     claimfile !== nothing && isfile(claimfile) && push!(paths, relp(t, claimfile))
+    results !== nothing && isfile(results) && push!(paths, relp(t, results))                 # the Live view's values
+    fd = figures_dir(s)
+    isdir(fd) && any(f -> endswith(f, ".png"), readdir(fd)) && push!(paths, relp(t, fd))   # card 2 (12/12)
+    isfile(ai_file(s)) && push!(paths, relp(t, ai_file(s)))                                # card 8 (12/12)
     return paths
 end
 function submit_message(t::Tool, rel; group = false)
@@ -1265,9 +1398,13 @@ function submit_message(t::Tool, rel; group = false)
     m === nothing || return "Submit $(m[1]) $(m[2])"
     return "Submit " * splitext(basename(rel))[1] * (group ? " for the group" : "")
 end
-function push_submission(t::Tool, s::Session, claimfile; group = false)
-    paths = submit_paths(t, s, claimfile)
+function push_submission(t::Tool, s::Session, claimfile; group = false, body = nothing, results = nothing)
+    paths = submit_paths(t, s, claimfile; results)
     isempty(paths) && return nothing
+    # The course log's line (src/features/CourseLog.jl) goes with the submission, staged by name.
+    logged = courselog_submit!(t, paths[1], body, copy(paths))
+    append!(paths, logged)
+    isempty(logged) || append!(paths, courselog_profile(t.root))      # the profile (Profile.jl), rebuilt from the log
     r = Git.submit(t.root, paths; message = submit_message(t, paths[1]; group))
     git_log("Submit " * join(paths, ", "), r.git)
     return r
@@ -1289,7 +1426,7 @@ end
 json(x; status = 200) = HTTP.Response(status, ["Content-Type" => "application/json"], JSON3.write(x))
 
 const CONTENT_TYPES = Dict(".js" => "text/javascript", ".css" => "text/css", ".woff2" => "font/woff2",
-                           ".html" => "text/html; charset=utf-8")
+                           ".html" => "text/html; charset=utf-8", ".png" => "image/png", ".ico" => "image/x-icon")
 
 function asset(name)
     path = normpath(joinpath(ASSETS, name))
@@ -1615,6 +1752,8 @@ function handler(t::Tool, req::HTTP.Request)
         return json(lecture_info(t, String(get(body, :id, ""))))
     elseif p == "/api/lecture-script"    # the top bar's Script: the lecture's student script, the student's copy
         return json(lecture_script(t, String(get(body, :id, ""))))
+    elseif p == "/api/activity/start"    # In class, first open (course mode): the activity's starting files into work/
+        return json(ica_start(t, String(get(body, :path, ""))))
     elseif p == "/api/snippet"           # Copy and Insert: a block with what it needs (note 52)
         return json(lecture_snippet(String(get(body, :id, "")), get(body, :blocks, String[])))
     elseif p == "/api/lecture-run"       # Run on a lecture page, in the lecture's own session
@@ -1663,6 +1802,7 @@ function handler(t::Tool, req::HTTP.Request)
             first, last = span
         end
         r = ask(s, (:run, text, s.path, first, last, Bool(get(body, :fresh, first == 0)), named(s, text, "blocks")))
+        record_figures!(s.path, r.result; full = first == 0)
         return json(merge(r.result, (out = r.out,)))
     elseif p == "/api/eval"
         s = tab(t, body)
@@ -1684,6 +1824,9 @@ function handler(t::Tool, req::HTTP.Request)
         text = String(body.text)
         save_text(s, text; force = true)
         r = ask(s, (:run, text, s.path, 0, 0, true, named(s, text, "blocks")))
+        write_figures!(s, r.result)
+        record_figures!(s.path, r.result)
+        write_ai!(t, s)
         claim = get(body, :claim, nothing)
         members, refused = String[], String[]
         if claim !== nothing
@@ -1695,9 +1838,11 @@ function handler(t::Tool, req::HTTP.Request)
         end
         file = submit(s, text, r.result; claim = claim === nothing ? nothing : members)
         # Then to GitHub (Submit with push): the local copies stay; `git` says what GitHub made of it.
-        g = push_submission(t, s, claim === nothing ? nothing : replace(file, r"\.jl$" => "-claim.json"); group = claim !== nothing)
+        g = push_submission(t, s, claim === nothing ? nothing : replace(file, r"\.jl$" => "-claim.json"); group = claim !== nothing, body,
+                            results = replace(file, r"\.jl$" => "-results.json"))
         return json(merge(r.result, (out = r.out, file = slash(relpath(file, dirname(s.path))),
-                                     at = Dates.format(now(), "HH:MM"), members = members, refused = refused, git = g)))
+                                     at = Dates.format(now(), "HH:MM"), members = members, refused = refused, git = g,
+                                     results_note = results_note(results_missing(r.result)))))
     elseif p == "/api/status"            # asked every second while Julia works; takes no lock
         s = tab(t, body)
         s === nothing && return json((busy = false, waiting = 0))
